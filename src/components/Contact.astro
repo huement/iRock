@@ -33,37 +33,40 @@ import { keyTechnologies } from '../data/portfolio';
           </p>
 
           <p>
-            I’ve run A/B tests and watched the numbers. Some of that work was
-            for the U.S. Navy and government cloud. Some of it was on product
-            teams that ship every week. I can stay with a feature from the data
-            model through the UI.
+            Strong communication is at the core of how I work. I bring an
+            approachable, positive attitude to every team, making it easy to
+            collaborate across disciplines, untangle complex challenges, and
+            ship effective solutions.
           </p>
 
           <p>
-            I have a <strong>B.S. in Statistics</strong> and a{' '}
-            <strong>B.A. in Economics</strong>, with a computer science minor,
-            from the University of North Dakota. In school I spent a lot of time
-            on behavioral and financial models. That’s also when I got serious
-            about writing software.
+            Technically, my background is rooted in data and logic. I hold a{' '}
+            <strong>B.S. in Statistics</strong> and a{' '}
+            <strong>B.A. in Economics</strong>, alongside a computer science
+            minor, from the University of North Dakota. Whether architecting a
+            website or optimizing a YouTube video, I apply that analytical
+            mindset to make data-driven decisions and solve problems
+            efficiently.
           </p>
 
           <p>
-            The stats and econ background shows up in the product, not just on
-            the résumé. I want the app to be solid, and I want it to make sense
-            for how people and money actually behave.
+            I specialize in two high-impact areas that are frequently
+            overlooked: accessibility and search visibility. I build responsive
+            interfaces compliant with Section 508 and WCAG standards, ensuring
+            seamless navigation across devices and assistive technologies like
+            screen readers. To ensure those products actually get found, I
+            leverage technical SEO, GEO, and Schema.org so websites are easily
+            indexed by both search engines and AI agents. While it's easy to get
+            bogged down in technical perfection, I always design from the user's
+            perspective—focusing on helping them get the job done effortlessly.
           </p>
 
           <p>
-            Before and during college I worked as a graphic designer, and I
-            still do that work. I care how a screen looks and how it feels to
-            use.
-          </p>
-
-          <p>
-            I make YouTube videos too. I animate them, and I try to be funny. I
-            can write a GraphQL API to spec, and I can open Photoshop and finish
-            the picture. Give me a napkin sketch and I can turn it into
-            something you can ship.
+            I’m equally comfortable on both sides of the stack—and both sides of
+            the brain. I can architect a GraphQL API to spec, jump into
+            Photoshop to polish the UI, and even animate a YouTube video (with a
+            few jokes along the way). Give me a rough outline, and I have the
+            end-to-end skills to bring it to life AND get it shipped.
           </p>
         </div>
       </div>
@@ -85,7 +88,8 @@ import { keyTechnologies } from '../data/portfolio';
           <div class="flex flex-col gap-3.5">
             <!-- Direct Email (Flowbite Glowing Green) -->
             <a
-              href="mailto:admin@huement.com"
+              id="email-direct"
+              href="#contact"
               class="group relative inline-flex items-center justify-between px-5 py-3.5 text-xs font-mono font-bold tracking-widest text-slate-950 uppercase bg-emerald-400 hover:bg-emerald-300 rounded-lg transition-all shadow-[0_0_20px_rgba(52,211,153,0.4)] hover:shadow-[0_0_30px_rgba(52,211,153,0.7)] focus:ring-4 focus:outline-none focus:ring-emerald-300 dark:focus:ring-emerald-800 hover:-translate-y-0.5 active:translate-y-0"
             >
               <div class="flex items-center gap-3">
@@ -231,6 +235,18 @@ import { keyTechnologies } from '../data/portfolio';
 <script>
   let techTimer = 0;
 
+  // Assembled after load so the address is not in the first HTML.
+  function mailAddress() {
+    const codes = [97, 100, 109, 105, 110, 64, 104, 117, 101, 109, 101, 110, 116, 46, 99, 111, 109];
+    return String.fromCharCode(...codes);
+  }
+
+  function armEmailLink(link: HTMLAnchorElement) {
+    if (link.dataset.mailReady === '1') return;
+    link.dataset.mailReady = '1';
+    link.href = `mailto:${mailAddress()}`;
+  }
+
   function setupContactSection() {
     const contactSection = document.getElementById('contact');
     if (!contactSection || contactSection.dataset.bound === '1') return;
@@ -254,12 +270,26 @@ import { keyTechnologies } from '../data/portfolio';
     );
     reveal.observe(contactSection);
 
+    const emailLink = document.getElementById('email-direct');
+    if (emailLink instanceof HTMLAnchorElement) {
+      emailLink.addEventListener('click', (event) => {
+        if (emailLink.dataset.mailReady === '1') return;
+        event.preventDefault();
+        armEmailLink(emailLink);
+        window.location.href = emailLink.href;
+      });
+    }
+
     const wrap = document.getElementById('software-tags-wrap');
     const detail = document.getElementById('tech-detail');
     if (!wrap || !detail) return;
 
-    const tags = Array.from(wrap.querySelectorAll<HTMLButtonElement>('.software-tag'));
-    const cards = Array.from(detail.querySelectorAll<HTMLElement>('.tech-detail-card'));
+    const tags = Array.from(
+      wrap.querySelectorAll<HTMLButtonElement>('.software-tag')
+    );
+    const cards = Array.from(
+      detail.querySelectorAll<HTMLElement>('.tech-detail-card')
+    );
     if (!tags.length || tags.length !== cards.length) return;
 
     let index = 0;
@@ -350,10 +380,14 @@ import { keyTechnologies } from '../data/portfolio';
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         boot.disconnect();
+        const arm = () => {
+          if (emailLink instanceof HTMLAnchorElement) armEmailLink(emailLink);
+          startCycle();
+        };
         if ('requestIdleCallback' in window) {
-          window.requestIdleCallback(startCycle, { timeout: 1200 });
+          window.requestIdleCallback(arm, { timeout: 1200 });
         } else {
-          window.setTimeout(startCycle, 1);
+          window.setTimeout(arm, 1);
         }
       },
       { rootMargin: '180px 0px' }

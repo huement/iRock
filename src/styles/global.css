@@ -85,18 +85,25 @@ body::after {
   z-index: 99;
   opacity: 0;
   transition: opacity 0.45s ease;
+  background: linear-gradient(
+    180deg,
+    var(--main-1),
+    var(--main-2),
+    var(--main-3),
+    var(--main-4),
+    var(--main-5),
+    var(--main-6),
+    var(--main-7)
+  );
+  box-shadow: 0 0 18px color-mix(in srgb, var(--cyberCyan) 40%, transparent);
 }
 
 body::before {
   left: 0;
-  background: linear-gradient(180deg, transparent, var(--cyberYellow), transparent);
-  box-shadow: 4px 0 20px color-mix(in srgb, var(--cyberYellow) 50%, transparent);
 }
 
 body::after {
   right: 0;
-  background: linear-gradient(180deg, transparent, var(--cyberBlue), transparent);
-  box-shadow: -4px 0 20px color-mix(in srgb, var(--cyberBlue) 50%, transparent);
 }
 
 body.is-scrolling::before,

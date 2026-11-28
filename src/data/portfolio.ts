@@ -538,7 +538,7 @@ export const hobbies: Hobby[] = [
     description: [
       'This is my latest game. Its on itch.io, titled "Shards of Arcanum".',
       'Its a 3d horror RPG. You can play it here: https://huement.itch.io/shards-of-arcanum',
-      'and you can download the source code on Github at https://github.com/huement/cotu',
+      'Download the source code on Github at https://github.com/huement/cotu',
     ],
   },
   {
@@ -548,6 +548,8 @@ export const hobbies: Hobby[] = [
     description: [
       'Classic 2D shooter in Godot: GDScript, movement, shooting, and screen wrap.',
       'Rapid-fire bullets, spread patterns, and Asteroids-style gameplay.',
+      'One of my first projects in Godot, and a fun way to learn the engine.',
+      'I included to showcase how quickly I learn new technologies and languages.',
     ],
   },
   {
@@ -566,6 +568,7 @@ export const hobbies: Hobby[] = [
     description: [
       "Music Visuals are something I can not get enough of. I have contributed to a few different VJ's sets.",
       'I currently have an upcoming project coming out on HTC Viveworld showcasing a three.js based music experience.',
+      'Using Javascript/Typescript to present information is one area where I consider myself to be an expert.',
     ],
   },
   {
@@ -576,6 +579,7 @@ export const hobbies: Hobby[] = [
     description: [
       'One of the more niche projects I created, a Cyberpunk themed dashboard UI Kit. It features loads of custom components and UI elements, and offers a fancy futuristic user experience. ',
       'It has graphs, charts, tables, a notes app, and plent of other features. The free version is on Github.',
+      'It uses Bootstrap, which has falled out of favor, but I included it to highlight how long I have been in the industry.',
     ],
   },
   {
@@ -585,28 +589,37 @@ export const hobbies: Hobby[] = [
     description: [
       'Latest OpenCore config and macOS Sonoma on custom hardware.',
       'Custom Hardware:Liquid Cooled GPU & CPU makes this beyond a simple hackintosh.',
-      'Ive been involved in the OSX86 scene for years, all the way back to getting messages to work on Snow Leopard.',
+      'Ive been involved in the OSX86 scene for years, all the way back to getting iMessage to work on Snow Leopard.',
     ],
   },
   {
     title: 'WatchWhatYouSay',
     imageKey: 'WatchWhatYouSay.jpg',
-    description:
+    description: [
       'Vector Artwork Wallpaper I created a while back. I use it as my desktop background. I think its fun.',
+      'Vector Graphics have always been a passion of mine, and I love to create them in my free time.',
+      'All the artwork on this site, on my blog, and on my YouTube channel is all created by me.',
+    ],
   },
   {
     title: 'Paco',
     imageKey: 'paco.png',
     videoKey: 'paco.mp4',
-    description:
+    description: [
       'This little guy has been by my side for many years. He is my best friend and is often at my feet or watching me from the bed while I work.',
+      'In the winter he wears a cute little parka and loves to run around in the snow.',
+      'He is a very good boy, and I love him very much.',
+    ],
   },
 
   {
     title: 'The End',
     imageKey: 'the-end.png',
-    description:
-      'Outro screens and “Thanks for Watching”: huement.com, branding, and wrapping the story.',
+    description: [
+      'Thanks For Watching!',
+      'Outside of the contact me summary section, I tried my best to convey who I am and what I can do.',
+      'I hope you enjoyed my portfolio, and I hope you consider me for your next project.',
+    ],
   },
 ];
 
