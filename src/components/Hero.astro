@@ -1,7 +1,11 @@
 ---
 // src/components/Hero.astro
 import { heroData } from '../data/portfolio';
+import { appVersion } from '../data/packageInfo';
 import HudBox from './HudBox.astro';
+import scrollDownRaw from '../assets/imgs/scroll_down.svg?raw';
+
+const scrollDownMarkup = scrollDownRaw.replace(/<\?xml[^?]*\?>/, '');
 ---
 
 <section
@@ -9,11 +13,11 @@ import HudBox from './HudBox.astro';
   role="banner"
 >
   <div class="hero-entrance-wrap w-full max-w-4xl mx-auto">
-    <HudBox title="NAV.SYSTEM // COMMAND_CENTER" showScanline={true}>
-      <div class="text-center flex flex-col items-center">
+    <HudBox title={`iRock v${appVersion}`} showScanline={true}>
+      <div class="hero-copy text-center flex flex-col items-center">
         <!-- Name Title -->
         <h1
-          class="cyber-wave-text font-extrabold tracking-tight hero-title cool-title mb-3 cursor-pointer drop-shadow-[0_0_25px_rgba(0,240,255,0.4)]"
+          class="cyber-wave-text font-extrabold hero-title cool-title mb-3 cursor-pointer drop-shadow-[0_0_25px_rgba(0,240,255,0.4)]"
           data-text={heroData.name}
           data-stagger="16"
           data-shuffle="160"
@@ -41,35 +45,104 @@ import HudBox from './HudBox.astro';
           {heroData.intro}
         </p>
 
-        <!-- CTA Action Buttons -->
-        <div class="flex flex-wrap gap-4 justify-center items-center">
-          <a
-            href="#work"
-            class="relative inline-flex items-center justify-center gap-2.5 px-6 py-3 font-mono text-xs font-bold tracking-widest text-white uppercase transition-all duration-300 rounded-lg bg-gradient-to-r from-cyan-500 via-teal-500 to-blue-600 hover:bg-gradient-to-br focus:ring-4 focus:outline-none focus:ring-cyan-800 shadow-lg shadow-cyan-500/40 hover:shadow-cyan-500/80 hover:-translate-y-0.5 active:translate-y-0 group"
-          >
-            <i
-              class="bx bxs-rocket text-lg text-cyan-200 transition-transform duration-300 group-hover:scale-125 group-hover:rotate-12"
-            ></i>
-            <span>Launch Work</span>
-            <span
-              class="inline-flex items-center justify-center w-2 h-2 rounded-full bg-cyan-200 animate-pulse"
-            ></span>
-          </a>
-
-          <a
-            href="#contact"
-            class="relative inline-flex items-center justify-center gap-2.5 px-6 py-3 font-mono text-xs font-bold tracking-widest uppercase transition-all duration-300 rounded-lg text-cyan-400 bg-slate-900/60 backdrop-blur-md border border-cyan-500/40 hover:border-cyan-400 hover:text-white hover:bg-cyan-500/20 focus:ring-4 focus:outline-none focus:ring-cyan-900 shadow-md hover:shadow-[0_0_20px_rgba(0,240,255,0.4)] hover:-translate-y-0.5 group"
-          >
-            <i
-              class="bx bxs-paper-plane text-lg text-cyan-400 group-hover:text-cyan-200 group-hover:translate-x-1 transition-transform duration-300"
-            ></i>
-            <span>Transmit Signal</span>
+        <div class="hero-cta flex justify-center">
+          <a href="#contact" class="cyber-btn">
+            <span class="cyber-btn__face">
+              <i
+                class="bx bxs-paper-plane cyber-btn__icon"
+                aria-hidden="true"
+              ></i>
+              <span>Transmit Signal</span>
+            </span>
           </a>
         </div>
       </div>
     </HudBox>
   </div>
+
+  <a id="scroll-cue" href="#work" class="scroll-cue" aria-label="Scroll down">
+    <Fragment set:html={scrollDownMarkup} />
+  </a>
 </section>
+<style is:global>
+  .scroll-cue {
+    position: fixed;
+    z-index: 40;
+    left: 50%;
+    bottom: 2rem;
+    width: 3.5rem;
+    opacity: 0;
+    transform: translateX(-50%) translateY(1rem);
+    filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.35));
+    animation:
+      scroll-cue-in 0.9s ease 0.8s forwards,
+      scroll-cue-bob 2.6s ease-in-out 1.6s infinite;
+  }
+
+  .scroll-cue #Layer_SD {
+    display: block;
+    width: 100%;
+    height: auto;
+    opacity: 0.72;
+  }
+
+  .scroll-cue .scroll-down-chevron {
+    animation: scroll-chevron 1.8s ease-in-out infinite;
+  }
+
+  .scroll-cue polygon.scroll-down-chevron:last-of-type {
+    animation-delay: 0.28s;
+  }
+
+  .scroll-cue.is-dismissed {
+    animation: none;
+    opacity: 0;
+    transform: translateX(-50%) translateY(0.75rem);
+    transition:
+      opacity 0.45s ease,
+      transform 0.45s ease;
+    pointer-events: none;
+  }
+
+  @keyframes scroll-cue-in {
+    to {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  }
+
+  @keyframes scroll-cue-bob {
+    0%,
+    100% {
+      transform: translateX(-50%) translateY(0);
+    }
+    50% {
+      transform: translateX(-50%) translateY(0.7rem);
+    }
+  }
+
+  @keyframes scroll-chevron {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    45% {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-cue,
+    .scroll-cue .scroll-down-chevron {
+      animation: none;
+    }
+
+    .scroll-cue {
+      opacity: 0.72;
+      transform: translateX(-50%);
+    }
+  }
+</style>
 <script>
   import Rellax from 'rellax';
 
@@ -83,12 +156,14 @@ import HudBox from './HudBox.astro';
   }
 
   // 2. Zero-Shift Cyber Wave Engine
-  function triggerCyberWave(el: HTMLElement) {
+  function triggerCyberWave(el: HTMLElement, onDone?: () => void) {
+    const finish = () => onDone?.();
     const fullText = el.dataset.text || el.textContent || '';
     if (!fullText.trim()) return;
 
     if (window.innerWidth < 500) {
       el.textContent = fullText;
+      finish();
       return;
     }
 
@@ -97,6 +172,7 @@ import HudBox from './HudBox.astro';
     ).matches;
     if (prefersReducedMotion) {
       el.textContent = fullText;
+      finish();
       return;
     }
 
@@ -148,8 +224,9 @@ import HudBox from './HudBox.astro';
       charSpans.forEach((span) => {
         if (span.dataset.char !== ' ') {
           const width = span.getBoundingClientRect().width;
-          if (width > 0) {
-            span.style.width = `${width}px`;
+          const fontSize = parseFloat(getComputedStyle(span).fontSize);
+          if (width > 0 && fontSize > 0) {
+            span.style.width = `${width / fontSize}em`;
           }
         }
       });
@@ -196,18 +273,40 @@ import HudBox from './HudBox.astro';
 
       if (!isComplete) {
         requestAnimationFrame(animate);
+      } else {
+        finish();
       }
     }
 
     requestAnimationFrame(animate);
   }
 
-  // Initialize all wave elements & attach hover listeners
+  // Each line plays on load, then once more on hover. hasDecyphered blocks anything after that.
+  const hasDecyphered = new WeakMap<HTMLElement, boolean>();
   const waveElements =
     document.querySelectorAll<HTMLElement>('.cyber-wave-text');
 
   waveElements.forEach((el) => {
-    triggerCyberWave(el);
-    el.addEventListener('mouseover', () => triggerCyberWave(el));
+    let ready = false;
+    triggerCyberWave(el, () => {
+      ready = true;
+    });
+    el.addEventListener('mouseenter', () => {
+      if (!ready || hasDecyphered.get(el)) return;
+      hasDecyphered.set(el, true);
+      triggerCyberWave(el);
+    });
   });
+
+  const scrollCue = document.getElementById('scroll-cue');
+  if (scrollCue) {
+    const dismissScrollCue = () => {
+      if (window.scrollY <= 12) return;
+      scrollCue.classList.add('is-dismissed');
+      scrollCue.setAttribute('aria-hidden', 'true');
+      window.removeEventListener('scroll', dismissScrollCue);
+    };
+    dismissScrollCue();
+    window.addEventListener('scroll', dismissScrollCue, { passive: true });
+  }
 </script>

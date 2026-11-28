@@ -1,0 +1,231 @@
+/* Clipped cyber buttons, sized for the hero and project cards.
+   Primary keeps a short glitch on hover. The ghost variant does not. */
+
+.cyber-btn {
+  --cyber-line: color-mix(in srgb, var(--cyberCyan) 85%, transparent);
+  --cyber-ink: var(--text);
+  --cyber-plate: var(--waveDark);
+  display: inline-flex;
+  padding: 1px;
+  color: var(--cyber-ink);
+  text-decoration: none;
+  background: var(--cyber-line);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+  );
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--cyberCyan) 28%, transparent));
+  transition: filter 0.3s ease;
+}
+
+.cyber-btn:hover,
+.cyber-btn:focus-visible {
+  filter: drop-shadow(0 0 16px color-mix(in srgb, var(--cyberCyan) 55%, transparent));
+}
+
+.cyber-btn:focus-visible {
+  outline: 2px solid var(--cyberCyan);
+  outline-offset: 3px;
+}
+
+.cyber-btn__face {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.65rem 1.15rem;
+  background: var(--cyber-plate);
+  color: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+  );
+}
+
+.cyber-btn__icon {
+  font-size: 1.05rem;
+  color: var(--cyberCyan);
+  transition:
+    transform 0.3s ease,
+    color 0.3s ease;
+}
+
+.cyber-btn:hover .cyber-btn__icon,
+.cyber-btn:focus-visible .cyber-btn__icon {
+  color: var(--text);
+  transform: translateX(3px);
+}
+
+.cyber-btn:not(.cyber-btn--ghost):hover .cyber-btn__face,
+.cyber-btn:not(.cyber-btn--ghost):focus-visible .cyber-btn__face {
+  animation: cyber-glitch 0.45s steps(2, end) 1;
+}
+
+@keyframes cyber-glitch {
+  0% {
+    transform: translate(0);
+    text-shadow: none;
+  }
+  20% {
+    transform: translate(-1px, 0);
+    text-shadow:
+      2px 0 var(--cyberYellow),
+      -2px 0 var(--cyberCyan);
+  }
+  40% {
+    transform: translate(1px, 0);
+    text-shadow:
+      -2px 0 var(--cyberYellow),
+      2px 0 var(--cyberCyan);
+  }
+  60% {
+    transform: translate(-1px, 1px);
+    text-shadow:
+      2px 0 var(--cyberCyan),
+      -2px 0 var(--cyberYellow);
+  }
+  100% {
+    transform: translate(0);
+    text-shadow: none;
+  }
+}
+
+/* Smaller project link: transparent plate, 50% border, fill sweeps in from the right. */
+.cyber-btn--ghost {
+  --cyber-line: color-mix(in srgb, var(--cyberCyan) 50%, transparent);
+  --cyber-ink: var(--cyberCyan);
+  filter: none;
+}
+
+.cyber-btn--ghost:hover,
+.cyber-btn--ghost:focus-visible,
+.cyber-btn--ghost:active {
+  filter: none;
+}
+
+.cyber-btn--ghost .cyber-btn__face {
+  gap: 0.4rem;
+  padding: 0.45rem 0.75rem;
+  background: transparent;
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 8px) 0,
+    100% 8px,
+    100% 100%,
+    8px 100%,
+    0 calc(100% - 8px)
+  );
+}
+
+.cyber-btn--ghost {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 8px) 0,
+    100% 8px,
+    100% 100%,
+    8px 100%,
+    0 calc(100% - 8px)
+  );
+}
+
+.cyber-btn--ghost .cyber-btn__face > * {
+  position: relative;
+  z-index: 1;
+}
+
+.cyber-btn--ghost .cyber-btn__face::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: color-mix(in srgb, var(--cyberCyan) 50%, transparent);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.35s ease;
+}
+
+.cyber-btn--ghost:hover .cyber-btn__face::before,
+.cyber-btn--ghost:focus-visible .cyber-btn__face::before,
+.cyber-btn--ghost:active .cyber-btn__face::before {
+  transform: scaleX(1);
+}
+
+.cyber-btn--ghost:hover,
+.cyber-btn--ghost:focus-visible,
+.cyber-btn--ghost:active {
+  --cyber-ink: var(--cyberInk);
+  --cyber-line: color-mix(in srgb, var(--cyberCyan) 50%, transparent);
+}
+
+.cyber-btn--ghost:hover .cyber-btn__icon,
+.cyber-btn--ghost:focus-visible .cyber-btn__icon,
+.cyber-btn--ghost:active .cyber-btn__icon {
+  color: var(--cyberInk);
+}
+
+.cyber-btn--ghost .cyber-btn__face,
+.cyber-btn--ghost .cyber-btn__icon {
+  transition:
+    color 0.35s ease,
+    transform 0.3s ease;
+}
+
+/* Same ghost button, tinted by --cyber-accent (the card's icon color). */
+.cyber-btn--brand {
+  --cyber-line: color-mix(in srgb, var(--cyber-accent) 55%, transparent);
+  --cyber-ink: var(--cyber-accent);
+}
+
+.cyber-btn--brand .cyber-btn__icon {
+  color: var(--cyber-accent);
+}
+
+.cyber-btn--brand .cyber-btn__face::before {
+  background: var(--cyber-line);
+}
+
+.cyber-btn--brand:hover,
+.cyber-btn--brand:focus-visible,
+.cyber-btn--brand:active {
+  --cyber-ink: var(--cyber-accent);
+  --cyber-line: color-mix(in srgb, var(--cyber-accent) 55%, transparent);
+}
+
+.cyber-btn--brand:hover .cyber-btn__face,
+.cyber-btn--brand:focus-visible .cyber-btn__face,
+.cyber-btn--brand:active .cyber-btn__face {
+  color: var(--cyberInk);
+}
+
+.cyber-btn--brand:focus-visible {
+  outline-color: var(--cyber-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cyber-btn:not(.cyber-btn--ghost):hover .cyber-btn__face,
+  .cyber-btn:not(.cyber-btn--ghost):focus-visible .cyber-btn__face {
+    animation: none;
+  }
+
+  .cyber-btn--ghost .cyber-btn__face::before {
+    transition: none;
+  }
+}
+

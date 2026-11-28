@@ -138,8 +138,15 @@ export default function SectionNav() {
               className="section-nav-link"
               aria-current="false"
             >
-              <i className={`bx ${icon} icon-nav text-info`}></i>
-              <span className="nav-label">{label}</span>
+              <span className="section-nav-link__plate" aria-hidden="true" />
+              <span
+                className="section-nav-link__plate section-nav-link__plate--offset"
+                aria-hidden="true"
+              />
+              <span className="section-nav-link__face">
+                <i className={`bx ${icon} icon-nav`}></i>
+                <span className="nav-label">{label}</span>
+              </span>
             </a>
           ))}
         </div>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_SD" data-name="LayerSD" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96.86 132.35">
+  <defs data-rocks="DerekScott">
+    <style>
+      .scroll-down-chevron {
+        fill: #fff;
+      }
+
+      .scroll-down-chevron, .scroll-down-circle {
+        stroke-width: 0px;
+      }
+
+      .scroll-down-circle {
+        fill: #231f20;
+      }
+    </style>
+  </defs>
+  <g id="Layer_Shape" data-name="LayerShape">
+    <g>
+      <circle class="scroll-down-circle" cx="48.43" cy="87.39" r="44.96"/>
+      <polygon class="scroll-down-chevron" points="48.43 56.13 16.01 23.71 16.01 0 48.43 32.42 80.85 0 80.85 23.72 48.43 56.13"/>
+      <polygon class="scroll-down-chevron" points="48.43 115.48 0 67.05 0 31.62 48.43 80.05 96.86 31.62 96.86 67.05 48.43 115.48"/>
+    </g>
+  </g>
+</svg>

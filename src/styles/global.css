@@ -3,6 +3,60 @@
 @plugin "flowbite/plugin";
 @source "../node_modules/flowbite";
 @import 'boxicons/css/boxicons.min.css';
+@import './cyber.css';
+
+/* ==========================================================================
+   Palette. The only colors: accents, surfaces, then the gradient.
+   ========================================================================== */
+:root {
+  --cyberYellow: #f6ff00;
+  --cyberOrange: #f19e63;
+  --cyberGreen: #7dff74;
+  --cyberBlue: #54a0ff;
+  --cyberCyan: #00f0ff;
+  --cyberCyanDark: #017e7f;
+  --cyberRed: #ff3b3b;
+
+  --wave: #16161a;
+  --waveDark: #0a0a0c;
+  --waveMedium: #16161a;
+  --waveUltra: #420360;
+
+  --text: #f8fafc;
+  --cyberInk: #041016;
+
+  --main-1: var(--cyberOrange);
+  --main-2: var(--cyberYellow);
+  --main-3: var(--cyberRed);
+  --main-4: var(--cyberCyan);
+  --main-5: var(--cyberRed);
+  --main-6: var(--cyberBlue);
+  --main-7: var(--cyberGreen);
+  --main-gradient: linear-gradient(
+    90deg,
+    var(--main-1),
+    var(--main-2),
+    var(--main-3),
+    var(--main-4),
+    var(--main-5),
+    var(--main-6),
+    var(--main-7)
+  );
+}
+
+@theme inline {
+  --color-cyberYellow: var(--cyberYellow);
+  --color-cyberOrange: var(--cyberOrange);
+  --color-cyberGreen: var(--cyberGreen);
+  --color-cyberBlue: var(--cyberBlue);
+  --color-cyberCyan: var(--cyberCyan);
+  --color-cyberCyanDark: var(--cyberCyanDark);
+  --color-cyberRed: var(--cyberRed);
+  --color-wave: var(--wave);
+  --color-waveDark: var(--waveDark);
+  --color-waveMedium: var(--waveMedium);
+  --color-waveUltra: var(--waveUltra);
+}
 
 /* ==========================================================================
    1. Base Page Styles & Laser Edge Glows
@@ -14,8 +68,8 @@ html {
 
 body {
   position: relative;
-  background-color: #0a0a0c;
-  color: #f8fafc;
+  background-color: var(--waveDark);
+  color: var(--text);
   margin: 0;
   overflow-x: hidden;
 }
@@ -33,14 +87,14 @@ body::after {
 
 body::before {
   left: 0;
-  background: linear-gradient(180deg, transparent, #ff4757, transparent);
-  box-shadow: 4px 0 20px rgba(255, 71, 87, 0.5);
+  background: linear-gradient(180deg, transparent, var(--cyberYellow), transparent);
+  box-shadow: 4px 0 20px color-mix(in srgb, var(--cyberYellow) 50%, transparent);
 }
 
 body::after {
   right: 0;
-  background: linear-gradient(180deg, transparent, #54a0ff, transparent);
-  box-shadow: -4px 0 20px rgba(84, 160, 255, 0.5);
+  background: linear-gradient(180deg, transparent, var(--cyberBlue), transparent);
+  box-shadow: -4px 0 20px color-mix(in srgb, var(--cyberBlue) 50%, transparent);
 }
 
 /* ==========================================================================
@@ -62,27 +116,27 @@ body::after {
    3. Cosmic Wave Custom Fills & Negative Margins
    ========================================================================== */
 .fill-dark {
-  fill: #0a0a0c !important;
+  fill: var(--waveDark) !important;
 }
 .fill-wave {
-  fill: #16161a !important;
+  fill: var(--wave) !important;
 }
 .fill-wave-dark {
-  fill: #0a0a0c !important;
+  fill: var(--waveDark) !important;
 }
 .fill-wave-medium {
-  fill: #16161a !important;
+  fill: var(--waveMedium) !important;
 }
 .fill-wave-ultra {
-  fill: #420360 !important;
+  fill: var(--waveUltra) !important;
 }
 
 .bg-wave {
-  background: #16161a !important;
+  background: var(--wave) !important;
 }
 
 .bg-ultra {
-  background: #420360 !important;
+  background: var(--waveUltra) !important;
 }
 
 .hobby-wave {
@@ -165,7 +219,7 @@ body::after {
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.5px rgba(10, 10, 15, 0.65);
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--waveDark) 65%, transparent);
   paint-order: stroke fill;
 }
 
@@ -205,7 +259,7 @@ body::after {
   z-index: 1000;
   width: 100%;
   padding: 2rem 0;
-  background: #16161a;
+  background: var(--wave);
   transition:
     transform 0.3s ease,
     padding 0.3s ease,
@@ -214,7 +268,7 @@ body::after {
 }
 
 .site-header.section-nav.is-stuck {
-  background: rgba(10, 10, 14, 0.85);
+  background: color-mix(in srgb, var(--waveDark) 85%, transparent);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(12px);
@@ -223,7 +277,7 @@ body::after {
 
 .site-header.section-nav.is-stuck.scroll-down {
   padding: 0.35rem 0;
-  background: rgba(10, 10, 14, 0.65);
+  background: color-mix(in srgb, var(--waveDark) 65%, transparent);
 }
 
 @media (max-width: 768px) {
@@ -234,14 +288,14 @@ body::after {
 
 .site-header.section-nav.is-stuck.scroll-up {
   padding: 0.75rem 0;
-  background: rgba(10, 10, 14, 0.95);
+  background: color-mix(in srgb, var(--waveDark) 95%, transparent);
 }
 
 .section-nav-inner {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.24rem;
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 1rem;
@@ -255,38 +309,128 @@ body::after {
 }
 
 .section-nav-link {
+  --nav-slant: 10px;
+  --nav-shift: 4px;
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  min-height: 44px;
-  padding: 0.45rem 0.9rem;
-  font-family: 'Jost', sans-serif;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.7);
-  text-decoration: none;
-  border-radius: 50px;
-  border: 1px solid transparent;
   flex-shrink: 0;
-  transition: all 0.25s ease;
+  min-height: 44px;
+  padding: 0;
+  color: var(--cyberCyan);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  isolation: isolate;
 }
 
-.section-nav-link:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
+.section-nav-link__plate {
+  position: absolute;
+  inset: 0 var(--nav-shift) var(--nav-shift) 0;
+  z-index: 1;
+  border: 1px solid color-mix(in srgb, var(--cyberCyan) 55%, transparent);
+  background: color-mix(in srgb, var(--cyberInk) 88%, transparent);
+  clip-path: polygon(
+    var(--nav-slant) 0,
+    100% 0,
+    calc(100% - var(--nav-slant)) 100%,
+    0 100%
+  );
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    background 0.25s ease;
 }
 
-.section-nav-link.active {
-  color: #ffffff !important;
-  background: rgba(13, 202, 240, 0.15);
-  border-color: rgba(13, 202, 240, 0.4);
-  box-shadow: 0 0 15px rgba(13, 202, 240, 0.25);
-  font-weight: 600;
+.section-nav-link__plate--offset {
+  inset: var(--nav-shift) 0 0 var(--nav-shift);
+  z-index: 0;
+  background: transparent;
+  border-color: color-mix(in srgb, var(--cyberCyan) 35%, transparent);
+}
+
+/* HOVER BACKGROUND */
+.section-nav-link__plate:not(.section-nav-link__plate--offset)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--cyberCyan) 55%, transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.4s ease;
+}
+
+.section-nav-link__face {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 var(--nav-shift) var(--nav-shift) 0;
+  padding: 0.55rem 0.95rem 0.55rem 1.05rem;
+}
+
+.section-nav-link .icon-nav {
+  font-size: 1rem;
+  color: var(--cyberCyan);
+  transition: color 0.25s ease;
+}
+
+.section-nav-link:hover .section-nav-link__plate--offset,
+.section-nav-link:focus-visible .section-nav-link__plate--offset {
+  transform: translate(calc(var(--nav-shift) * -1), calc(var(--nav-shift) * -1));
+}
+
+.section-nav-link:hover .section-nav-link__plate:not(.section-nav-link__plate--offset)::after,
+.section-nav-link:focus-visible .section-nav-link__plate:not(.section-nav-link__plate--offset)::after {
+  transform: scaleX(1);
+}
+
+.section-nav-link:hover,
+.section-nav-link:focus-visible {
+  color: var(--cyberInk);
+}
+
+.section-nav-link:hover .icon-nav,
+.section-nav-link:focus-visible .icon-nav {
+  color: var(--cyberInk);
+}
+
+.section-nav-link.active .section-nav-link__plate:not(.section-nav-link__plate--offset) {
+  border-color: var(--cyberYellow);
+  background: color-mix(in srgb, var(--cyberCyan) 14%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--cyberCyan) 28%, transparent);
 }
 
 .section-nav-link.active .icon-nav {
-  color: #0dcaf0 !important;
+  color: var(--cyberCyan);
+}
+
+.section-nav-link.active:hover,
+.section-nav-link.active:focus-visible,
+.section-nav-link.active:hover .icon-nav,
+.section-nav-link.active:focus-visible .icon-nav {
+  color: var(--cyberInk);
+}
+
+/* THIS ISNT SHOWING UP */
+.section-nav-link:focus-visible {
+  outline: 1px solid var(--cyberCyan);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-nav-link__plate,
+  .section-nav-link__plate::after {
+    transition: none;
+  }
 }
 
 /* ==========================================================================
@@ -305,15 +449,7 @@ body::after {
 }
 
 .cool-title {
-  background: linear-gradient(
-    90deg,
-    #6366f1,
-    #a855f7,
-    #ec4899,
-    #14b8a6,
-    #0ea5e9,
-    #6366f1
-  );
+  background: var(--main-gradient);
   background-size: 300% 100%;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -321,9 +457,64 @@ body::after {
   font-weight: 700;
 }
 
+.bg-main-gradient {
+  background: var(--main-gradient);
+  background-size: 300% 100%;
+}
+
+@keyframes reticle-cycle {
+  0%,
+  100% {
+    border-color: var(--main-1);
+  }
+  16% {
+    border-color: var(--main-2);
+  }
+  32% {
+    border-color: var(--main-3);
+  }
+  48% {
+    border-color: var(--main-4);
+  }
+  64% {
+    border-color: var(--main-5);
+  }
+  80% {
+    border-color: var(--main-6);
+  }
+  92% {
+    border-color: var(--main-7);
+  }
+}
+
+.hud-reticle {
+  border-color: var(--main-4);
+  animation: reticle-cycle 7s linear infinite;
+}
+
+.hud-reticle--tr {
+  animation-delay: -1.75s;
+}
+
+.hud-reticle--bl {
+  animation-delay: -3.5s;
+}
+
+.hud-reticle--br {
+  animation-delay: -5.25s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-reticle {
+    animation: none;
+    border-color: var(--main-6);
+  }
+}
+
 .hero-title {
   /* Fluid font size: min 2.25rem (36px) on mobile, scales with viewport, max 5.5rem (88px) on desktop */
   font-size: clamp(2.25rem, 7.5vw, 6rem);
+  letter-spacing: -0.025em;
 
   /* Relative height maintains the exact bottom-crop ratio at any font size */
   height: 0.8em;
@@ -332,6 +523,23 @@ body::after {
   position: relative;
   overflow: hidden;
   white-space: nowrap;
+}
+
+/* One line still fits here, but the default tracking looks loose against the frame. */
+@media (max-width: 900px) {
+  .hero-title {
+    letter-spacing: -0.06em;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-copy {
+    padding-top: 3rem;
+  }
+
+  .hero-cta {
+    margin-bottom: 1.75rem;
+  }
 }
 
 .cyber-wave-text {
@@ -352,12 +560,31 @@ body::after {
 }
 
 /* Ensure active state uses glow shadows instead of dimension-altering pseudo-elements */
+.software-tag.is-active,
 .software-tag.active {
   position: relative;
-  border-color: #00f0ff !important;
-  background-color: rgba(0, 240, 255, 0.15) !important;
-  color: #00f0ff !important;
-  box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+  border-color: var(--cyberCyan) !important;
+  background-color: color-mix(in srgb, var(--cyberCyan) 15%, transparent) !important;
+  color: var(--cyberCyan) !important;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--cyberCyan) 40%, transparent);
+}
+
+/* Stacked detail cards share one grid cell so the tallest copy
+   reserves the height before the cycle starts. Opacity-only swaps. */
+.tech-detail-grid {
+  display: grid;
+  contain: layout style;
+}
+
+.tech-detail-card {
+  grid-area: 1 / 1;
+  transition: opacity 260ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-detail-card {
+    transition: none;
+  }
 }
 
 .main {
@@ -372,19 +599,19 @@ body::after {
 
 .gcard {
   border-radius: 0.25rem;
-  background: rgba(10, 10, 14, 0.35);
+  background: color-mix(in srgb, var(--waveDark) 35%, transparent);
   border: 0.06rem solid rgba(255, 255, 255, 0.1);
   box-shadow:
-    0 0 0 0.06rem rgba(13, 202, 240, 0.45),
-    0 0 1.44rem rgba(13, 202, 240, 0.28);
+    0 0 0 0.06rem color-mix(in srgb, var(--cyberCyan) 45%, transparent),
+    0 0 1.44rem color-mix(in srgb, var(--cyberCyan) 28%, transparent);
   backdrop-filter: blur(0.28rem);
   -webkit-backdrop-filter: blur(0.28rem);
 }
 
 .gcard:hover {
   box-shadow:
-    0 0 0 0.06rem hsl(163 82% 70% / 0.45),
-    0 0 3.44rem hsl(163 70% 50% / 0.28);
+    0 0 0 0.06rem color-mix(in srgb, var(--cyberGreen) 45%, transparent),
+    0 0 3.44rem color-mix(in srgb, var(--cyberGreen) 28%, transparent);
 }
 
 /* .gcard h2 {
@@ -482,7 +709,7 @@ body::after {
   0% {
     opacity: 0;
     transform: scale(0.8) translateY(30px) rotateX(12deg);
-    filter: brightness(2) drop-shadow(0 0 40px rgba(0, 240, 255, 0.8));
+    filter: brightness(2) drop-shadow(0 0 40px color-mix(in srgb, var(--cyberCyan) 80%, transparent));
   }
   70% {
     transform: scale(1.02) translateY(-4px) rotateX(0deg);
@@ -514,15 +741,15 @@ body::after {
 .layered-title {
   font-family: 'Saira', sans-serif;
   font-weight: 900;
-  color: #fcedd8;
+  color: var(--text);
   height: auto;
   line-height: 1;
 
   /* Initial state: Shadows collapsed behind text */
   text-shadow:
-    0px 0px 0px #eb452b,
-    0px 0px 0px #efa032,
-    0px 0px 0px #46b59b;
+    0px 0px 0px var(--cyberRed),
+    0px 0px 0px var(--cyberYellow),
+    0px 0px 0px var(--cyberCyan);
 
   opacity: 0;
   transform: translateY(30px) scale(0.95);
@@ -541,41 +768,41 @@ body::after {
   opacity: 1;
   transform: translateY(0) scale(1);
   text-shadow:
-    5px 5px 0px #eb452b,
-    10px 10px 0px #efa032,
-    15px 15px 0px #46b59b;
+    5px 5px 0px var(--cyberRed),
+    10px 10px 0px var(--cyberYellow),
+    15px 15px 0px var(--cyberCyan);
 }
 
 /* Desktop Multi-Layer Depth (>992px) */
 @media (min-width: 992px) {
   .layered-title {
     text-shadow:
-      0px 0px 0px #eb452b,
-      0px 0px 0px #efa032,
-      0px 0px 0px #46b59b,
-      0px 0px 0px #017e7f,
-      0px 0px 0px #052939,
-      0px 0px 0px #c11a2b;
+      0px 0px 0px var(--cyberRed),
+      0px 0px 0px var(--cyberYellow),
+      0px 0px 0px var(--cyberCyan),
+      0px 0px 0px var(--cyberCyanDark),
+      0px 0px 0px var(--waveUltra),
+      0px 0px 0px var(--cyberRed);
   }
 
   .layered-title.is-visible {
     text-shadow:
-      5px 5px 0px #eb452b,
-      10px 10px 0px #efa032,
-      15px 15px 0px #46b59b,
-      20px 20px 0px #017e7f,
-      25px 25px 0px #052939,
-      30px 30px 0px #c11a2b;
+      5px 5px 0px var(--cyberRed),
+      10px 10px 0px var(--cyberYellow),
+      15px 15px 0px var(--cyberCyan),
+      20px 20px 0px var(--cyberCyanDark),
+      25px 25px 0px var(--waveUltra),
+      30px 30px 0px var(--cyberRed);
   }
 
   .layered-title.is-visible:hover {
     text-shadow:
-      8px 8px 0px #eb452b,
-      16px 16px 0px #efa032,
-      24px 24px 0px #46b59b,
-      32px 32px 0px #017e7f,
-      40px 40px 0px #052939,
-      48px 48px 0px #c11a2b;
+      8px 8px 0px var(--cyberRed),
+      16px 16px 0px var(--cyberYellow),
+      24px 24px 0px var(--cyberCyan),
+      32px 32px 0px var(--cyberCyanDark),
+      40px 40px 0px var(--waveUltra),
+      48px 48px 0px var(--cyberRed);
   }
 }
 
@@ -672,10 +899,10 @@ body::after {
 
   /* 4. Convert HudBox into a clean, blurry opaque dark box */
   .hero-entrance-wrap {
-    background: rgba(10, 10, 14, 0.8) !important;
+    background: color-mix(in srgb, var(--waveDark) 80%, transparent) !important;
     backdrop-filter: blur(12px) !important;
     -webkit-backdrop-filter: blur(12px) !important;
-    border: 1px solid rgba(0, 240, 255, 0.2) !important;
+    border: 1px solid color-mix(in srgb, var(--cyberCyan) 20%, transparent) !important;
     border-radius: 16px !important;
     padding: 1.5rem 0.75rem !important;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6) !important;
@@ -696,13 +923,13 @@ body::after {
     margin-bottom: 1.25rem !important;
   }
 
-  /* Fix title clipping on static text */
+  /* Keep the name on one line without clipping the glyphs. */
   .hero-title {
     height: auto !important;
     overflow: visible !important;
-    white-space: normal !important;
+    white-space: nowrap !important;
     font-size: 2.25rem !important;
-    line-height: 1.1 !important;
+    line-height: 1 !important;
   }
 
   /* Ensure cool-title gradient text renders on static elements */

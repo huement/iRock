@@ -6,12 +6,13 @@ import HexGridBackground from './HexGridBackground.astro';
 
 import shop3dImg from '../assets/imgs/shop3d.png';
 import shop3dGif from '../assets/imgs/shop3d.gif';
-import blogImg from '../assets/imgs/huementblog.png';
-import blogGif from '../assets/imgs/blog.gif';
+import blogStill from '../assets/imgs/huement-blog-recording.jpg';
+import blogGif from '../assets/imgs/huement-blog-recording.gif';
 import cosmicImg from '../assets/imgs/cosmic.png';
 import cosmicSqImg from '../assets/imgs/cosmic-sq.png';
 import lumaImg from '../assets/imgs/luma.png';
 import lumaGif from '../assets/imgs/luma.gif';
+import bareStill from '../assets/imgs/bare.jpg';
 import bareGif from '../assets/imgs/bare-thumb.gif';
 import bare600Gif from '../assets/imgs/bare-600.gif';
 import flightplanImg from '../assets/imgs/flightplan.png';
@@ -25,22 +26,25 @@ import freshlime1Img from '../assets/imgs/freshlime1.png';
 import resultsImg from '../assets/imgs/results.png';
 import freshlime3Img from '../assets/imgs/freshlime3.png';
 import cookieImg from '../assets/imgs/cookie.png';
+import cookieSqStill from '../assets/imgs/cookie-sq.jpg';
 import cookieGifImg from '../assets/imgs/cookie-sq.gif';
 import shopifyImg from '../assets/imgs/shopify.png';
 import shopifyImg2 from '../assets/imgs/shopify-2.png';
 import trendforgeImg from '../assets/imgs/trendforge.png';
 
-const projectImages: Record<string, typeof blogImg> = {
+const projectImages: Record<string, ImageMetadata> = {
   'shop3d.png': shop3dImg,
   'shop3d.gif': shop3dGif,
-  'huementblog.png': blogImg,
-  'blog.gif': blogGif,
+  'huement-blog-recording.jpg': blogStill,
+  'huement-blog-recording.gif': blogGif,
   'cosmic.png': cosmicImg,
   'cosmic-sq.png': cosmicSqImg,
   'shopify.png': shopifyImg,
   'shopify-2.png': shopifyImg2,
   'cookie.png': cookieImg,
+  'cookie-sq.jpg': cookieSqStill,
   'cookie-sq.gif': cookieGifImg,
+  'bare.jpg': bareStill,
   'bare-thumb.gif': bareGif,
   'bare-600.gif': bare600Gif,
   'luma.png': lumaImg,
@@ -112,11 +116,12 @@ const validProjects = projectData.filter(
   (p): p is NonNullable<typeof p> => p != null
 );
 
-
 // Map legacy gridClass names or apply a repeating 12-column layout pattern
 const getColSpan = (index: number, gridClass?: string) => {
-  if (gridClass?.includes('w6') || gridClass?.includes('w4-double')) return 'lg:col-span-8';
-  if (gridClass?.includes('w2') || gridClass?.includes('w1')) return 'lg:col-span-4';
+  if (gridClass?.includes('w6') || gridClass?.includes('w4-double'))
+    return 'lg:col-span-8';
+  if (gridClass?.includes('w2') || gridClass?.includes('w1'))
+    return 'lg:col-span-4';
 
   // Fallback pattern cycle: [8, 4] -> [4, 8] -> [4, 4, 4] -> [3, 3, 3, 3]
   const pattern = [
@@ -131,10 +136,12 @@ const getColSpan = (index: number, gridClass?: string) => {
 
   return pattern[index % pattern.length];
 };
-
 ---
 
-<section id="work" class="relative z-10 bg-slate-950/70 backdrop-blur-sm py-8 lg:py-16 overflow-hidden">
+<section
+  id="work"
+  class="relative z-10 bg-slate-950/70 backdrop-blur-sm py-8 lg:py-16 overflow-hidden"
+>
   <!-- Dynamic Hexagonal HUD Canvas Background -->
   <HexGridBackground />
 
@@ -145,24 +152,28 @@ const getColSpan = (index: number, gridClass?: string) => {
       <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
         <!-- Typography Title -->
         <div class="select-none">
-          <h1 class="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black font-saira tracking-tighter uppercase leading-none bg-gradient-to-b from-white via-slate-200 to-slate-500 bg-clip-text text-transparent">
+          <h1 class="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black font-saira tracking-tighter uppercase leading-none bg-gradient-to-b from-cyan-200 via-sky-300 to-blue-400 bg-clip-text text-transparent">
             SHIPPED
           </h1>
-          <h1 class="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black font-saira tracking-tighter uppercase leading-none bg-gradient-to-b from-slate-300 via-slate-500 to-slate-800 bg-clip-text text-transparent -mt-2 sm:-mt-4">
+          <h1 class="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black font-saira tracking-tighter uppercase leading-none bg-gradient-to-b from-blue-300 via-sky-400 to-blue-500 bg-clip-text text-transparent -mt-2 sm:-mt-4">
             PROJECTS
           </h1>
         </div>
 
         <!-- HUD Info Box -->
         <div class="relative max-w-lg w-full bg-slate-900/80 backdrop-blur-md border border-cyan-500/30 rounded-xl p-6 shadow-2xl shadow-cyan-500/10">
-          <div class="absolute -top-5 right-6 w-12 h-12 rounded-full bg-slate-950 border border-cyan-400/50 flex items-center justify-center text-yellow-400 text-2xl shadow-[0_0_15px_rgba(0,240,255,0.3)]">
+          <div class="absolute -top-5 right-6 w-12 h-12 rounded-full bg-slate-950 border border-cyan-400/50 flex items-center justify-center text-cyberYellow text-2xl shadow-[0_0_15px_rgba(0,240,255,0.3)]">
             <i class="bx bxs-cool"></i>
           </div>
           <p class="text-slate-100 font-medium text-base mb-2">
-            Below is my <strong class="text-cyan-400 font-semibold">"Greatest Hits"</strong>—key software, products, and tools I've shipped over my career.
+            Below is my{' '}
+            <strong class="text-cyan-400 font-semibold">
+              "Greatest Hits,"
+            </strong>
+            the key software, products, and tools I've shipped over my career.
           </p>
           <p class="text-xs font-mono text-cyan-300/70 leading-relaxed">
-            Click any card to launch the full spec matrix and interactive preview window.
+            Click any card to view the expanded details.
           </p>
         </div>
       </div>
@@ -170,102 +181,108 @@ const getColSpan = (index: number, gridClass?: string) => {
 
     <!-- 12-Column Asymmetric Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6">
-      {
-        validProjects.map((proj, index) => {
-          const staggerDelay = `${(index % 3) * 120}ms`;
-          const colSpanClass = proj.gridClass;
+      {validProjects.map((proj, index) => {
+        const staggerDelay = `${(index % 3) * 120}ms`;
+        const colSpanClass = proj.gridClass;
+        const deferredGif = proj.loadedGifKey
+          ? projectImages[proj.loadedGifKey]?.src
+          : undefined;
 
-          return (
-            <div
-              class={`${colSpanClass} opacity-0 translate-y-8 transition-all duration-700 ease-out reveal-on-scroll flex`}
-              style={`transition-delay: ${staggerDelay};`}
-            >
-              <div class="group relative w-full bg-slate-900/80 border border-slate-800 hover:border-cyan-500/60 rounded-xl overflow-hidden transition-all duration-300 hover:shadow-[0_0_30px_rgba(0,240,255,0.25)] flex flex-col">
-                <!-- Thumbnail Image Button -->
-                <button
-                  type="button"
-                  class="lightbox-trigger w-full text-left overflow-hidden relative cursor-pointer group-hover:opacity-95 transition-opacity"
-                  data-title={proj.title}
-                  data-image={proj.fullSrc}
-                  data-video={proj.videoUrl}
-                  data-details={proj.detailsHtml}
-                  data-tags={JSON.stringify(proj.tags)}
-                  data-cta-url={proj.ctaUrl || ''}
-                  data-cta-text={proj.ctaText || ''}
-                >
-                  {proj.imageKey.endsWith('.gif') ? (
-                    <img
-                      src={projectImages[proj.imageKey].src}
-                      alt={proj.title}
-                      width={proj.width}
-                      height={proj.height}
-                      loading={index < 2 ? 'eager' : 'lazy'}
-                      class="w-full h-64 sm:h-72 lg:h-80 object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  ) : (
-                    <Image
-                      src={projectImages[proj.imageKey]}
-                      alt={proj.title}
-                      width={proj.width}
-                      height={proj.height}
-                      format="webp"
-                      densities={[1, 2]}
-                      loading={index < 2 ? 'eager' : 'lazy'}
-                      class="w-full h-64 sm:h-72 lg:h-80 object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  )}
-                  <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-60"></div>
-                  <div class="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-950/80 text-cyan-400 border border-cyan-500/40 px-2.5 py-1 rounded text-xs font-mono flex items-center gap-1 backdrop-blur-sm">
-                    <i class={`bx ${proj.videoUrl ? 'bx-play-circle' : 'bx-expand-alt'}`}></i>
-                    {proj.videoUrl ? 'Play' : 'Expand'}
-                  </div>
-                </button>
-
-                <!-- Card Body -->
-                <div class="p-6 flex flex-col flex-grow">
-                  <h2 class="text-2xl font-bold font-saira text-white mb-2 group-hover:text-cyan-400 transition-colors">
-                    {proj.title}
-                  </h2>
-
-                  <p class="text-slate-400 text-sm leading-relaxed mb-4 flex-grow">
-                    {proj.description}
-                  </p>
-
-                  <!-- Cyberpunk Tags -->
-                  <div class="flex flex-wrap gap-1.5 mb-6">
-                    {proj.tags.map((tag) => (
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-cyan-300 bg-cyan-950/60 border border-cyan-500/30 rounded uppercase tracking-wider">
-                        <span class="text-pink-500">//</span>
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  <!-- CTA Link Button -->
-                  {proj.ctaUrl && (
-                    <div class="mt-auto pt-2">
-                      <a
-                        href={proj.ctaUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex items-center gap-2 px-4 py-2 font-mono text-xs font-bold text-cyan-300 bg-slate-950 border border-cyan-500/40 rounded-lg hover:bg-cyan-500 hover:text-slate-950 transition-all duration-200 shadow-md group/btn"
-                      >
-                        <span>{proj.ctaText || 'Visit Project'}</span>
-                        <i class="bx bx-right-arrow-alt text-lg group-hover/btn:translate-x-1 transition-transform"></i>
-                      </a>
-                    </div>
-                  )}
+        return (
+          <div
+            class={`${colSpanClass} opacity-0 translate-y-8 transition-all duration-700 ease-out reveal-on-scroll flex`}
+            style={`transition-delay: ${staggerDelay};`}
+          >
+            <div class="group relative w-full bg-slate-900/80 border border-slate-800 hover:border-cyan-500/60 rounded-xl overflow-hidden transition-all duration-300 hover:shadow-[0_0_30px_rgba(0,240,255,0.25)] flex flex-col">
+              <!-- Thumbnail Image Button -->
+              <button
+                type="button"
+                class="lightbox-trigger w-full text-left overflow-hidden relative cursor-pointer group-hover:opacity-95 transition-opacity"
+                data-title={proj.title}
+                data-image={proj.fullSrc}
+                data-video={proj.videoUrl}
+                data-details={proj.detailsHtml}
+                data-tags={JSON.stringify(proj.tags)}
+                data-cta-url={proj.ctaUrl || ''}
+                data-cta-text={proj.ctaText || ''}
+              >
+                {proj.imageKey.endsWith('.gif') && !deferredGif ? (
+                  <img
+                    src={projectImages[proj.imageKey].src}
+                    alt={proj.title}
+                    width={proj.width}
+                    height={proj.height}
+                    loading={index < 2 ? 'eager' : 'lazy'}
+                    class="w-full h-64 sm:h-72 lg:h-80 object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                ) : (
+                  <Image
+                    src={projectImages[proj.imageKey]}
+                    alt={proj.title}
+                    width={proj.width}
+                    height={proj.height}
+                    format="webp"
+                    densities={[1, 2]}
+                    loading={index < 2 ? 'eager' : 'lazy'}
+                    data-deferred-gif={deferredGif}
+                    class="w-full h-64 sm:h-72 lg:h-80 object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                )}
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-60"></div>
+                <div class="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-950/80 text-cyan-400 border border-cyan-500/40 px-2.5 py-1 rounded text-xs font-mono flex items-center gap-1 backdrop-blur-sm">
+                  <i
+                    class={`bx ${proj.videoUrl ? 'bx-play-circle' : 'bx-expand-alt'}`}
+                  ></i>
+                  {proj.videoUrl ? 'Play' : 'Expand'}
                 </div>
+              </button>
+
+              <!-- Card Body -->
+              <div class="p-6 flex flex-col flex-grow">
+                <h2 class="text-2xl font-bold font-saira text-white mb-2 group-hover:text-cyan-400 transition-colors">
+                  {proj.title}
+                </h2>
+
+                <p class="text-slate-400 text-sm leading-relaxed mb-4 flex-grow">
+                  {proj.description}
+                </p>
+
+                <!-- Cyberpunk Tags -->
+                <div class="flex flex-wrap gap-1.5 mb-6">
+                  {proj.tags.map((tag) => (
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-cyan-300 bg-cyan-950/60 border border-cyan-500/30 rounded uppercase tracking-wider">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <!-- CTA Link Button -->
+                {proj.ctaUrl && (
+                  <div class="mt-auto pt-2">
+                    <a
+                      href={proj.ctaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="cyber-btn cyber-btn--ghost"
+                    >
+                      <span class="cyber-btn__face">
+                        <span>{proj.ctaText || 'Visit Project'}</span>
+                        <i
+                          class="bx bx-right-arrow-alt cyber-btn__icon"
+                          aria-hidden="true"
+                        ></i>
+                      </span>
+                    </a>
+                  </div>
+                )}
               </div>
             </div>
-          );
-        })
-      }
+          </div>
+        );
+      })}
     </div>
   </div>
 </section>
-
-
 
 <!-- Flowbite Full-Screen Project Details Modal -->
 <div
@@ -279,7 +296,10 @@ const getColSpan = (index: number, gridClass?: string) => {
     <div class="relative bg-slate-900 border border-cyan-500/40 rounded-2xl shadow-[0_0_50px_rgba(0,240,255,0.2)] overflow-hidden">
       <!-- Modal Header -->
       <div class="flex items-center justify-between p-4 sm:p-6 border-b border-slate-800 bg-slate-950/50">
-        <h3 id="modal-title" class="text-2xl sm:text-3xl font-bold font-saira text-cyan-400">
+        <h3
+          id="modal-title"
+          class="text-2xl sm:text-3xl font-bold font-saira text-cyan-400"
+        >
           Project Spec Matrix
         </h3>
         <button
@@ -297,18 +317,23 @@ const getColSpan = (index: number, gridClass?: string) => {
         <div
           id="modal-media"
           class="relative rounded-xl overflow-hidden border border-slate-800 bg-slate-950/80 min-h-[200px] max-h-[450px] flex items-center justify-center"
-        >
-        </div>
+        ></div>
 
         <!-- Tag List -->
         <div id="modal-tags" class="flex flex-wrap gap-2"></div>
 
         <!-- Rendered Markdown Details -->
-        <div id="modal-details" class="prose prose-invert prose-cyan max-w-none text-slate-300 text-sm sm:text-base leading-relaxed"></div>
+        <div
+          id="modal-details"
+          class="prose prose-invert prose-cyan max-w-none text-slate-300 text-sm sm:text-base leading-relaxed"
+        ></div>
       </div>
 
       <!-- Modal Footer -->
-      <div id="modal-footer" class="flex items-center justify-end p-4 sm:p-6 border-t border-slate-800 bg-slate-950/50 gap-4">
+      <div
+        id="modal-footer"
+        class="flex items-center justify-end p-4 sm:p-6 border-t border-slate-800 bg-slate-950/50 gap-4"
+      >
         <button
           type="button"
           class="close-modal-btn px-5 py-2.5 font-mono text-xs font-bold text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors"
@@ -363,7 +388,9 @@ const getColSpan = (index: number, gridClass?: string) => {
   const modalMedia = document.getElementById('modal-media');
   const modalDetails = document.getElementById('modal-details');
   const modalTags = document.getElementById('modal-tags');
-  const modalCtaBtn = document.getElementById('modal-cta-btn') as HTMLAnchorElement;
+  const modalCtaBtn = document.getElementById(
+    'modal-cta-btn'
+  ) as HTMLAnchorElement;
   const modalCtaText = document.getElementById('modal-cta-text');
 
   const stopModalMedia = () => {
@@ -405,7 +432,7 @@ const getColSpan = (index: number, gridClass?: string) => {
         modalTags.innerHTML = tags
           .map(
             (tag: string) =>
-              `<span class="inline-flex items-center gap-1 px-3 py-1 text-xs font-mono font-bold text-cyan-300 bg-cyan-950/80 border border-cyan-500/40 rounded-md uppercase tracking-wider"><span class="text-pink-500">//</span>${tag}</span>`
+              `<span class="inline-flex items-center gap-1 px-3 py-1 text-xs font-mono font-bold text-cyan-300 bg-cyan-950/80 border border-cyan-500/40 rounded-md uppercase tracking-wider">${tag}</span>`
           )
           .join('');
       }

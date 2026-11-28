@@ -62,10 +62,9 @@ export default function Timeline() {
           </div>
 
           {/* Floating HUD Detail Box */}
-          <div className="relative -mt-16 sm:-mt-20 md:-mt-28 max-w-2xl w-full bg-slate-900/90 backdrop-blur-xl border border-cyan-500/40 rounded-xl p-4 sm:p-6 shadow-[0_0_30px_rgba(0,240,255,0.15)] text-left font-mono z-4">
-            <div className="flex items-center gap-2 mb-2 text-xs tracking-widest uppercase text-cyan-400 font-bold">
-              <span className="w-2 h-2 rounded-full bg-pink-500 animate-pulse shadow-[0_0_8px_#ff0055]"></span>
-              <span>// SYSTEM_LOG :: CAREER_TIMELINE</span>
+          <div className="relative -mt-16 sm:-mt-20 md:-mt-28 max-w-2xl w-full bg-slate-900/90 backdrop-blur-xl border border-cyan-500/40 rounded-[2px] px-4 pt-5 pb-4 sm:px-6 sm:pt-6 sm:pb-6 shadow-[0_0_30px_rgba(0,240,255,0.15)] text-left font-mono z-4">
+            <div className="absolute left-4 sm:left-6 top-0 z-10 -translate-y-1/2 rounded-none bg-slate-900 px-2 py-0.5 text-xs tracking-widest uppercase text-cyan-400 font-bold shadow-[1px_1px_0_rgba(0,0,0,0.7)]">
+              <span>DETAILED CAREER TIMELINE</span>
             </div>
             <p className="text-slate-300 text-sm leading-relaxed">
               <strong className="text-cyan-300 font-bold uppercase">
@@ -94,7 +93,7 @@ export default function Timeline() {
           {timeline.map((item) => (
             <div
               key={item.filename}
-              className="w-[300px] sm:w-[420px] md:w-[480px] bg-slate-900/95 border border-slate-800 hover:border-cyan-500/50 rounded-xl overflow-hidden shadow-2xl backdrop-blur-md transition-all duration-300 hover:shadow-[0_0_25px_rgba(0,240,255,0.2)] flex flex-col"
+              className="w-[300px] sm:w-[420px] md:w-[480px] bg-slate-900/95 border border-slate-800 hover:border-cyan-500/50 rounded-sm overflow-hidden shadow-2xl backdrop-blur-md transition-all duration-300 hover:shadow-[0_0_25px_rgba(0,240,255,0.2)] flex flex-col"
             >
               {/* Code Card Window Header */}
               <div className="flex items-center justify-between px-3 py-2 sm:px-4 sm:py-3 bg-slate-950/90 border-b border-slate-800 font-mono text-xs text-slate-400">

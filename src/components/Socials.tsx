@@ -1,5 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import { socials } from '../data/portfolio';
+
+const accentVar = (colorClass?: string) => {
+  const name = (colorClass || 'text-cyan-400').replace(/^text-/, '');
+  return `var(--color-${name})`;
+};
 
 export default function Socials() {
   useEffect(() => {
@@ -45,8 +50,14 @@ export default function Socials() {
             >
               <div className="group relative w-full flex flex-col items-center text-center p-6 sm:p-8 rounded-2xl gcard hover:border-cyan-500/50 transition-all duration-300 hover:-translate-y-2">
                 {/* HUD Top Corner Accents */}
-                <div className="absolute top-2 left-2 w-2 h-2 border-t border-l border-cyan-400/60 pointer-events-none"></div>
-                <div className="absolute top-2 right-2 w-2 h-2 border-t border-r border-cyan-400/60 pointer-events-none"></div>
+                <div
+                  className="hud-reticle absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 pointer-events-none"
+                  style={{ animationDelay: `${-idx * 1.1}s` }}
+                ></div>
+                <div
+                  className="hud-reticle hud-reticle--tr absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 pointer-events-none"
+                  style={{ animationDelay: `${-1.75 - idx * 1.1}s` }}
+                ></div>
 
                 {/* Animated Social Icon */}
                 <div
@@ -71,10 +82,16 @@ export default function Socials() {
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 font-mono text-xs font-bold tracking-wider text-cyan-300 uppercase bg-slate-950 border border-cyan-500/40 rounded-lg hover:bg-cyan-500 hover:text-slate-950 transition-all duration-200 shadow-md group/btn"
+                  className={`cyber-btn cyber-btn--ghost cyber-btn--brand mt-auto ${s.iconColorClass || 'text-cyan-400'}`}
+                  style={{ '--cyber-accent': accentVar(s.iconColorClass) } as CSSProperties}
                 >
-                  <span>{s.buttonText}</span>
-                  <i className="bx bx-right-arrow-alt text-lg group-hover/btn:translate-x-1 transition-transform"></i>
+                  <span className="cyber-btn__face">
+                    <span>{s.buttonText}</span>
+                    <i
+                      className="bx bx-right-arrow-alt cyber-btn__icon"
+                      aria-hidden="true"
+                    ></i>
+                  </span>
                 </a>
               </div>
             </div>

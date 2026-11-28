@@ -1,5 +1,5 @@
 # https://www.robotstxt.org/
-# iRock portfolio — https://huement.github.io/iRock/
+# iRock portfolio: https://huement.github.io/iRock/
 
 User-agent: *
 Allow: /

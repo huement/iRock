@@ -1,6 +1,8 @@
 /// DATA FOR THE ENTIRE APPLICATION
 /// Every section gets the data it displays from here. Each project, each workplace, etc. are all computed and stored here. This is basically a local database.
 
+import { techIconPaths } from './techIconPaths';
+
 // ---------------------------------------------------------------------------
 // Projects (portfolio grid)
 // ---------------------------------------------------------------------------
@@ -26,6 +28,8 @@ export interface Project {
   lightboxDetails?: string;
   /** Optional: filename in public/videos/ (e.g. "demo.mp4") to play in the project modal */
   videoKey?: string;
+  /** Optional gif in src/assets/imgs. The still (imageKey) loads first; this swaps in after the first scroll. */
+  loadedGifKey?: string;
   tags: string[];
   gridClass: GridClass;
   cardClass: CardClass;
@@ -38,17 +42,17 @@ export interface Project {
 export const projects: Project[] = [
   {
     id: 'jewelml',
-    title: 'Jewel ML — 3D Product Generator',
+    title: 'Jewel ML: 3D Product Generator',
     description:
-      "At Jewel ML I worked on AI model generation for e-commerce. In addition, I also am working on Shop3D, a 3D product generator that turns a garment's ordinary product photos into an interactive 3D model shoppers can spin around and view from different angles under relightable HDRI environments.",
+      "At Jewel ML I worked on product recommendations for e-commerce. I also built Shop3D, which turns a garment's normal photos into a 3D model shoppers can spin and relight.",
     lightboxDetails: `
-# Jewel ML — 3D Product Generator
+# Jewel ML: 3D Product Generator
 
 At **Jewel ML** I worked on AI model generation for e-commerce. Computing product recommendations, capturing recently viewed items. I also built **Shop3D** which turns a garment's ordinary product photos into an interactive 3D model shoppers can spin around and view from different angles under relightable HDRI environments.
 
 ### Pipeline
 * **2D pre-pass**: Never send a raw catalog person to a reconstructor. Isolate the garment first. Ghost v2 / Flux Kontext rewrites sheer, sequin, and print shots into empty product plates.
-* **Hunyuan3D-2mv**: Front and back plates only. The hull *is* the dress — straps, bandeau, drape, and bow stay in the mesh instead of being invented.
+* **Hunyuan3D-2mv**: Front and back plates only. The hull *is* the dress. Straps, bandeau, drape, and bow stay in the mesh instead of being invented.
 * **Fit, don't replace**: Align the hull to the mannequin from plate height, then SDF-push vertices 4 mm off the body. Earlier "fitted shell" paths shredded sequins onto the hips.
 * **Cylindrical bake**: Project the same photo plates onto that hull so sequins and prints stay photographic, not redrawn by a paint model.
 
@@ -81,20 +85,20 @@ Shop3D relights the fitted GLB under Beach and Nightclub HDRIs without rebaking.
     id: 'blog',
     title: 'huement.com Blog',
     description:
-      'Statamic CMS based, using the latest Laravel Livewire as a foundation, its my cutting edge tech focused blog. All the artwork, every article, and anything else you see was either coded, created, or written by me. It uses the latest SEO practices, and is optimized for speed and performance.',
+      'My tech blog. Statamic, with Laravel Livewire under it. I wrote the posts, made the art, and built the site.',
     lightboxDetails: `
 # huement.com Blog
 
-Cutting-edge tech blog built on **Statamic CMS** and **Laravel Livewire**.
+My tech blog. **Statamic** on top, **Laravel Livewire** under it.
 
-### Technical Highlights
-* **LIGHTHOUSE SCORES**: 97% Performance and a PERFECT 100% in SEO, Accessibility, Best Practices, and Progressive Web App categories.
-* **Full Stack Architecture**: Built from the ground up using modern **PHP 8.3+** and Livewire reactive components.
-* **100% Original Content**: All articles, custom artwork, and interactive tools were created and coded directly by me.
-* **SEO & Speed**: Rigorously optimized for core web vitals, dynamic open-graph card generation, and automated CI/CD deployments.
+* Lighthouse is 97 on performance, and 100 on SEO, accessibility, best practices, and PWA.
+* PHP 8.3 and Livewire. I built the site.
+* The posts, the art, and the interactive bits are mine.
+* Open-graph cards are generated, and deploys go out through CI.
     `,
-    imageKey: 'huementblog.png',
-    lightboxImageKey: 'blog.gif',
+    imageKey: 'huement-blog-recording.jpg',
+    loadedGifKey: 'huement-blog-recording.gif',
+    videoKey: 'huement-blog-recording.mp4',
     tags: ['Laravel Livewire', 'Statamic CMS', 'PHP 8.3+', 'CI/CD'],
     gridClass: 'col-span-1 md:col-span-1 lg:col-span-6',
     cardClass: 'card card-featured',
@@ -111,13 +115,12 @@ Cutting-edge tech blog built on **Statamic CMS** and **Laravel Livewire**.
     lightboxDetails: `
 # Luma Shapes
 
-A interactive sensory mobile game tailored for infants and toddlers.
+A sensory game for babies and toddlers. Tap a shape, get a sound and a little animation. It's on Android.
 
-### Key Features
-* **Built in Godot**: Engineered using GDScript with node architectures designed for smooth touch response.
-* **Interactive Audio**: Generates harmonious musical chords and scale progressions upon shape interaction.
-* **Generative Pixel Art**: Visual assets created and polished using **Higgsfield.ai** and sprite editing pipelines.
-* **Android Native**: Optimized for performance across diverse mobile hardware profiles.
+* Godot and GDScript. The tap has to respond right away or a baby just smacks the screen.
+* Hitting a shape plays a chord or walks up a scale.
+* Most of the pixel art started in **Higgsfield.ai**. I cleaned it up after that.
+* It runs on Android phones, including the slower ones.
     `,
     imageKey: 'luma.gif',
     lightboxImageKey: 'luma.gif',
@@ -136,15 +139,15 @@ A interactive sensory mobile game tailored for infants and toddlers.
     lightboxDetails: `
 # Cookie Sleuth
 
-Advanced affiliate marketing fraud detection and cookie manipulation prevention engine.
+A free Chrome extension that looks for affiliate-marketing fraud and bad cookies.
 
-### Core Mechanics
-* **Separation Engine**: Distinguishes legitimate affiliate referrals from unsolicited attribution hijacking.
-* **LZ Navigation Novelty**: Applies Lempel-Ziv entropy metrics to detect synthetic navigation patterns.
-* **Ad-Tech Suppression**: Identifies and suppresses hidden ad-tech cookie synchronization loops.
-* **Scoring Engine**: Evaluates real-time threats using a normalized multi-signal scoring algorithm.
+* Tells a real affiliate click apart from someone stealing the credit.
+* Uses Lempel-Ziv on the navigation path to catch traffic that looks made up.
+* Finds ad-tech cookie sync loops hiding in the background and shuts them down.
+* Scores what it sees so you can tell a real problem from noise.
     `,
-    imageKey: 'cookie-sq.gif',
+    imageKey: 'cookie-sq.jpg',
+    loadedGifKey: 'cookie-sq.gif',
     lightboxImageKey: 'cookie.png',
     tags: ['React.js', 'Marketing'],
     gridClass: 'col-span-1 md:col-span-1 lg:col-span-4',
@@ -158,16 +161,15 @@ Advanced affiliate marketing fraud detection and cookie manipulation prevention 
     id: 'cosmic',
     title: 'Cosmic Wave',
     description:
-      'An dynamic SVG generation library for creating cosmic waveforms and visualizations. Its lightweight, fast, easy to use, and is a great example of using Web Components to create a reusable component. It is also featured heavily on this page.',
+      "An amazing Web Component! Univerally usable! This small library draws those \'cosmic wave\' SVGs (as well as angled polygon shapes). It is featured heavily in this portfolio as the animated dividers. Works with any framework, and is MIT licensed.",
     lightboxDetails: `
 # Cosmic Wave
 
-Parametric SVG generation library engineered for dynamic cosmic wave visualizations.
+Draws the wave graphics as SVG, in the browser. No image files.
 
-### Technical Highlights
-* **Procedural Rendering**: Generates mathematical vector waveforms dynamically without external image dependencies.
-* **Interactive Parameters**: Allows real-time tweaking of wave frequency, amplitude, decay, and particle density.
-* **Lightweight Footprint**: Pure JavaScript implementation designed for high frame-rate web UI graphics.
+* The waves are math, drawn as vectors.
+* You can change frequency, amplitude, decay, and how many dots show up.
+* Plain JavaScript. It stays quick enough to sit in a page.
     `,
     imageKey: 'cosmic-sq.png',
     lightboxImageKey: 'cosmic.png',
@@ -187,14 +189,14 @@ Parametric SVG generation library engineered for dynamic cosmic wave visualizati
     lightboxDetails: `
 # Barebones Code
 
-A developer-centric video platform exploring modern software engineering, AI tooling, and emerging web stacks.
+My YouTube channel. Tech and coding videos. I animate them, and a good bit of the production is AI.
 
-### Content & Production
-* **Deep Dives**: In-depth reviews on React ecosystem tooling, local LLM integrations, and dev workflows.
-* **Custom Animation**: Motion graphics paired with AI visual generation to clarify complex architectural concepts.
-* **Community Engagement**: Real-world benchmarks, hardware teardowns, and software tutorials.
+* React tooling, local LLMs, and how I actually work.
+* Motion graphics, plus AI visuals when they help explain the thing.
+* Benchmarks, hardware teardowns, and tutorials.
     `,
-    imageKey: 'bare-thumb.gif',
+    imageKey: 'bare.jpg',
+    loadedGifKey: 'bare-thumb.gif',
     lightboxImageKey: 'bare-600.gif',
     tags: ['YouTube', 'Video', 'Animation', 'Voiceover'],
     gridClass: 'col-span-1 md:col-span-1 lg:col-span-7',
@@ -212,13 +214,12 @@ A developer-centric video platform exploring modern software engineering, AI too
     lightboxDetails: `
 # TrendForge
 
-Real-time trend analysis platform leveraging modern AI models for **Narrative Arbitrage**.
+A trend viewer. We call the idea **Narrative Arbitrage**. It reads several models and shows what they're picking up.
 
-### Architecture Overview
-* **Multi-LLM Integration**: Combines output from Llama, xAI, GPT-4, and specialized HuggingFace models.
-* **PGVector Embeddings**: High-performance similarity search powered by PostgreSQL and **PGVector**.
-* **WordPress Plugin**: Integrates story suggestion pipelines directly into WordPress editorial environments.
-* **Modern Stack**: Built with Tailwind CSS v4, React 18, TypeScript, Volt, and OpenAPI standards.
+* Pulls from Llama, xAI, GPT-4, and Hugging Face models.
+* Similarity search with Postgres and **PGVector**.
+* A WordPress plugin that suggests stories in the editor.
+* Tailwind v4, React 18, TypeScript, Volt, and OpenAPI.
     `,
     imageKey: 'trendforge.png',
     tags: ['AI Analytics', 'Docker', 'PGVector', 'Volt', 'Tailwind'],
@@ -237,12 +238,11 @@ Real-time trend analysis platform leveraging modern AI models for **Narrative Ar
     lightboxDetails: `
 # FlightPlan App
 
-Commercial drone mission planning and automated flight controller platform.
+Drone flight planning. People draw a plan on the web or in the Android app, then fly it.
 
-### Capabilities
-* **Autonomous Grid Surveying**: Draw custom flight boundaries on web maps to auto-generate waypoint plans.
-* **Hardware Integration**: Communicates directly with Android ground station controllers for drone telemetry.
-* **Full Stack Pipeline**: Built with Vue.js, TypeScript, Node.js, and GraphQL services.
+* Draw a boundary on the map and it builds the waypoint grid.
+* Talks to the Android ground station for telemetry.
+* Vue, TypeScript, Node, and GraphQL.
     `,
     imageKey: 'flightplan.png',
     tags: ['Vue.js', 'TypeScript', 'GraphQL', 'Node.js', 'Android'],
@@ -258,12 +258,11 @@ Commercial drone mission planning and automated flight controller platform.
     lightboxDetails: `
 # LAANC Map Layers
 
-Low Altitude Authorization and Notification Capability (LAANC) geospatial map renderer.
+Maps for low-altitude drone authorization (LAANC). The shapes come out of PostGIS as GeoJSON.
 
-### GIS Capabilities
-* **Spatial Queries**: Executes high-speed GIS queries over complex FAA controlled airspace polygon data.
-* **PostGIS & GeoJSON**: Transforms spatial database output directly into interactive browser map overlays.
-* **Backend Processing**: Custom PHP spatial pipelines designed for airspace compliance checking.
+* Queries FAA airspace polygons.
+* Turns that database output into map layers in the browser.
+* PHP on the back end for the compliance checks.
     `,
     imageKey: 'laanc.png',
     tags: ['PostGIS', 'GeoJSON', 'PHP', 'SQL'],
@@ -278,12 +277,11 @@ Low Altitude Authorization and Notification Capability (LAANC) geospatial map re
     lightboxDetails: `
 # Next.js Shopify Storefront
 
-Headless e-commerce template powered by Shopify's GraphQL Storefront API.
+A storefront that reads Shopify through the Storefront GraphQL API and renders it in React.
 
-### Features
-* **Next.js & SSR**: Employs React Server Components for ultra-fast initial page loads and SEO optimization.
-* **Custom Cart Pipeline**: Manages dynamic inventory states, client carts, and secure checkout hand-offs.
-* **Modern UI**: Reactive shopping interface built for conversion performance and smooth page transitions.
+* Next.js renders on the server, so the first load is fast and search engines can read the page.
+* Cart, inventory, and the handoff into Shopify checkout.
+* The shopping UI is React.
     `,
     imageKey: 'shopify.png',
     lightboxImageKey: 'shopify-2.png',
@@ -300,12 +298,11 @@ Headless e-commerce template powered by Shopify's GraphQL Storefront API.
     lightboxDetails: `
 # App Sites View
 
-Enterprise physical site and asset tracking dashboard for commercial drone operations.
+Where a drone job gets filed under a real place: the site, the flights, the photos, the hardware.
 
-### Key Capabilities
-* **Geospatial Organization**: Group flight records, imagery, and hardware telemetry by physical GPS sites.
-* **Reactive UI**: Vue.js and TypeScript frontend consuming real-time GraphQL endpoints.
-* **Audit Trails**: Historical logging for client asset management and regulatory compliance.
+* Records are grouped by GPS site.
+* Vue and TypeScript, talking to GraphQL.
+* A history of what changed, for the client and for compliance.
     `,
     imageKey: 'sites.png',
     tags: ['Vue.js', 'TypeScript', 'GraphQL', 'Node.js'],
@@ -321,12 +318,11 @@ Enterprise physical site and asset tracking dashboard for commercial drone opera
     lightboxDetails: `
 # Flight Imagery Workflow
 
-Automated aerial photo ingest and spatial telemetry tagging pipeline.
+Gets aerial photos off the controller and keeps the location data with them.
 
-### Highlights
-* **Background Uplink**: Automatic sync of raw drone aerial photos directly from ground control devices.
-* **Telemetry Binding**: Binds EXIF metadata, GPS tags, and flight parameters to every image asset.
-* **Browser Inspection**: Interactive Vue interface for high-resolution photo zooming and spatial tagging.
+* Photos sync up from the ground station in the background.
+* EXIF, GPS, and the flight data stay attached to each shot.
+* A Vue viewer for zooming in and tagging a photo on the map.
     `,
     imageKey: 'image.png',
     tags: ['Vue.js', 'TypeScript', 'Android', 'GraphQL'],
@@ -340,12 +336,11 @@ Automated aerial photo ingest and spatial telemetry tagging pipeline.
     lightboxDetails: `
 # Printed Paper Maps
 
-Automated vector map layout engine for physical large-format plotter printing.
+Turns the map data into files you can send to a large-format plotter.
 
-### Specifications
-* **High Resolution**: Converts digital spatial data into crisp vector outputs suitable for high-DPI plotters.
-* **Dynamic Layers**: Overlays customer boundaries and proprietary operational data onto base mapping.
-* **Tech Stack**: Powered by PostGIS, PHP backend scripts, and HTML5 Canvas processing.
+* Vector output, so it stays sharp when it's printed big.
+* Customer boundaries and their own data go on top of the base map.
+* PostGIS, PHP, and HTML canvas.
     `,
     imageKey: 'printed.png',
     tags: ['PostGIS', 'PHP', 'SQL', 'HTML5'],
@@ -359,12 +354,11 @@ Automated vector map layout engine for physical large-format plotter printing.
     lightboxDetails: `
 # FreshLime Mobile Suite
 
-Hybrid B2B mobile management platform built during the early adoption phase of modern frontend frameworks.
+Hybrid phone apps for a B2B tool. This was early React.
 
-### Architecture
-* **Frontend Pioneering**: Developed scalable web and mobile views using early-era **React.js** and AngularJS.
-* **Backend Integrations**: Django/Python API layers backed by AWS infrastructure and **QuickBooks API** sync.
-* **Customer Engagement**: Built tools for automated Google reviews, customer feedback, and service tracking.
+* Web and mobile screens in early **React.js** and AngularJS.
+* Django and Python APIs, AWS, and a **QuickBooks** sync.
+* Tools for Google reviews, customer feedback, and tracking service jobs.
     `,
     imageKey: 'freshlime1.png',
     tags: ['React.js', 'Python', 'Django', 'AWS', 'AngularJS'],
@@ -518,6 +512,8 @@ WHERE s.hourly_revenue > 5000 AND s.annual_revenue > 10000000;`,
 export interface Hobby {
   title: string;
   imageKey: string;
+  /** Optional gif in src/assets/imgs. The still (imageKey) loads first; this swaps in after the first scroll. */
+  loadedGifKey?: string;
   /** Optional: filename in public/videos/ (e.g. "demo.mp4") to play in lightbox modal */
   videoKey?: string;
   /** Optional: link to repo or project (e.g. GitHub) */
@@ -528,17 +524,18 @@ export interface Hobby {
 export const hobbies: Hobby[] = [
   {
     title: 'Game Art',
-    imageKey: 'gameart-preview.png',
-    videoKey: 'godot-game.mp4',
+    imageKey: 'arcanum.jpg',
+    loadedGifKey: 'arcanum.gif',
+    videoKey: 'shard-rain.mp4',
     description:
-      'Pixel art and retro arcade vibes—GHOST QUEST and neon-drenched game screens. Side projects that blend art and code.',
+      'This is my latest game. Its on itch.io, titled \"Shards of Arcanum\". Its a 3d horror RPG. You can play it here: https://huement.itch.io/shards-of-arcanum',
   },
   {
     title: 'Godot',
     imageKey: 'godot.png',
     videoKey: 'shooter-preview.mp4',
     description: [
-      'Classic 2D shooter in Godot—GDScript, movement, shooting, and screen wrap.',
+      'Classic 2D shooter in Godot: GDScript, movement, shooting, and screen wrap.',
       'Rapid-fire bullets, spread patterns, and Asteroids-style gameplay.',
     ],
   },
@@ -547,11 +544,12 @@ export const hobbies: Hobby[] = [
     imageKey: 'video-gen.png',
     videoKey: 'bones-intro.mp4',
     description:
-      'Video editing and motion—Premiere Pro, starfield backgrounds, and bringing ideas to the timeline.',
+      'Video editing and motion: Premiere Pro, starfield backgrounds, and bringing ideas to the timeline.',
   },
   {
     title: 'Music Visualizer (ViveWorld)',
-    imageKey: 'vizualizer.gif',
+    imageKey: 'vizualizer.png',
+    loadedGifKey: 'vizualizer.gif',
     videoKey: 'vizualizer.mp4',
     description: [
       "Music Visuals are something I can not get enough of. I have contributed to a few different VJ's sets.",
@@ -580,7 +578,7 @@ export const hobbies: Hobby[] = [
     title: 'Overworld',
     imageKey: 'overworld-preview.png',
     description:
-      'Pixel art overworld—dungeon rooms, arcade cabinets, dance pads, and a bit of ghost-quest atmosphere.',
+      'Pixel art overworld: dungeon rooms, arcade cabinets, dance pads, and a bit of ghost-quest atmosphere.',
   },
   {
     title: 'Paco',
@@ -593,7 +591,7 @@ export const hobbies: Hobby[] = [
     title: 'The End',
     imageKey: 'the-end.png',
     description:
-      'Outro screens and “Thanks for Watching”—huement.com, branding, and wrapping the story.',
+      'Outro screens and “Thanks for Watching”: huement.com, branding, and wrapping the story.',
   },
 ];
 
@@ -615,7 +613,7 @@ export const socials: Social[] = [
     iconColorClass: 'text-blue-500',
     title: 'LinkedIn',
     description:
-      'Professional profile, experience, and network—connect for opportunities.',
+      'Work history and the people I know. This is the place to connect.',
     buttonText: 'LinkedIn Connect',
     href: 'https://www.linkedin.com/in/derekscott13/',
   },
@@ -624,7 +622,7 @@ export const socials: Social[] = [
     iconColorClass: 'text-red-500',
     title: 'YouTube',
     description:
-      'Deep dives into new tech stacks, hardware teardowns, and live coding sessions.',
+      'Videos on new stacks, tearing down hardware, and coding live.',
     buttonText: 'Watch Now',
     href: 'https://www.youtube.com/@barebonescode',
   },
@@ -632,8 +630,7 @@ export const socials: Social[] = [
     icon: 'bxl-twitter',
     iconColorClass: 'text-sky-400',
     title: 'X.com',
-    description:
-      'Real-time updates, hot takes on industry news, and community discussions.',
+    description: 'Short posts about whatever is going on in the industry.',
     buttonText: 'Follow Me',
     href: 'https://x.com/huement',
   },
@@ -642,7 +639,7 @@ export const socials: Social[] = [
     iconColorClass: 'text-amber-400',
     title: 'The Blog',
     description:
-      'Long-form articles on internet culture, software architecture, and future tech.',
+      'Longer posts on software, internet culture, and where the tools are headed.',
     buttonText: 'Visit Blog',
     href: 'https://huement.com/blog',
   },
@@ -651,7 +648,7 @@ export const socials: Social[] = [
     iconColorClass: 'text-purple-400',
     title: 'GitHub',
     description:
-      'Repos, open source, and code—RepRasp, Count-S3, MMCV, and more.',
+      'Code and open source. RepRasp, Count-S3, MMCV, and the rest of it.',
     buttonText: 'View Profile',
     href: 'https://github.com/johnny13',
   },
@@ -660,14 +657,14 @@ export const socials: Social[] = [
     iconColorClass: 'text-emerald-400',
     title: 'CodePen',
     description:
-      'Pens, prototypes, and front-end experiments—CSS, SVG, and interactive snippets.',
+      'Small front-end experiments. CSS, SVG, and whatever else I was trying.',
     buttonText: 'View Pens',
     href: 'https://codepen.io/johnny13',
   },
 ];
 
 // ---------------------------------------------------------------------------
-// Hero (optional — can be in portfolio or separate)
+// Hero (optional, can be in portfolio or separate)
 // ---------------------------------------------------------------------------
 export interface HeroData {
   name: string;
@@ -681,7 +678,289 @@ export const heroData: HeroData = {
   name: 'Derek Scott',
   tagline: 'Developer Extraordinaire',
   intro:
-    'I am a Full-Stack Rock Star, skilled in transforming complex data into interactive realities. With over 10 years of experience, I have navigated the strict standards of U.S. Navy contracting and the fast-paced agility of startups and e-commerce leaders. When I\’m not coding professionally, I\’m contributing to the community as a tech and video game vlogger, as well as creating my own games and apps.',
+    "I'm a full-stack rock star. Ten-plus years of this, from U.S. Navy contract work to startups and e-commerce. When I'm not on a client job I make my own games and apps, and I vlog about tech and video games.",
   ctaWork: 'Explore Work',
   ctaContact: 'Initialize Contact',
 };
+
+// ---------------------------------------------------------------------------
+// Key Technologies
+// ---------------------------------------------------------------------------
+export interface KeyTechnology {
+  name: string;
+  description: string;
+  /** Boxicons class (`bxl-*` / `bxs-*`) when that font already ships the mark. */
+  icon?: string;
+  /** Simple Icons path (24×24) for brands Boxicons does not include. */
+  iconPath?: string;
+  /** Brand color, lightened when the official mark is near-black on this page. */
+  color: string;
+  years: number;
+}
+
+export const keyTechnologies: KeyTechnology[] = [
+  {
+    name: 'PHP',
+    description:
+      'Primary backend language for more than a decade, from RealTruck’s storefront through Laravel apps and government-cloud services.',
+    icon: 'bxl-php',
+    color: '#777BB4',
+    years: 10,
+  },
+  {
+    name: 'Laravel',
+    description:
+      'The PHP framework I ship with now. huement.com runs Laravel 12 with Livewire, on Forge, from schema to production.',
+    iconPath: techIconPaths.laravel,
+    color: '#FF2D20',
+    years: 7,
+  },
+  {
+    name: 'Symfony',
+    description:
+      'Component-level PHP for when a project needs HTTP and structure without standing up a full Laravel application.',
+    iconPath: techIconPaths.symfony,
+    color: '#E8E8E8',
+    years: 4,
+  },
+  {
+    name: 'SCSS',
+    description:
+      'The stylesheet syntax I write most days: variables, nesting, and tokens that keep a large UI from drifting apart.',
+    icon: 'bxl-sass',
+    color: '#CF649A',
+    years: 9,
+  },
+  {
+    name: 'SASS',
+    description:
+      'Same family as SCSS. Still comfortable in older pipelines and team codebases that compile the indented syntax.',
+    icon: 'bxl-sass',
+    color: '#CC6699',
+    years: 8,
+  },
+  {
+    name: 'CSS',
+    description:
+      'Layout, motion, and responsive systems. I treat this as a design tool, and it is under every interface I have shipped.',
+    icon: 'bxl-css3',
+    color: '#1572B6',
+    years: 10,
+  },
+  {
+    name: 'HTML',
+    description:
+      'Semantic markup under marketing sites, dashboards, and the drone-planning UI. Accessibility starts in the document.',
+    icon: 'bxl-html5',
+    color: '#E34F26',
+    years: 10,
+  },
+  {
+    name: 'Svelte',
+    description:
+      'Newer in the kit. I reach for it on small reactive interfaces where a heavier component runtime is unnecessary weight.',
+    iconPath: techIconPaths.svelte,
+    color: '#FF3E00',
+    years: 3,
+  },
+  {
+    name: 'LESS',
+    description:
+      'Stylesheet language from the RealTruck-era asset pipelines, and still familiar when a legacy build has not moved to Sass.',
+    icon: 'bxl-less',
+    color: '#6B9BD1',
+    years: 6,
+  },
+  {
+    name: 'Stylus',
+    description:
+      'Occasional preprocessor on older front-end builds. I can read and extend it; it is not the daily default.',
+    iconPath: techIconPaths.stylus,
+    color: '#E8E8E8',
+    years: 4,
+  },
+  {
+    name: 'SQL',
+    description:
+      'The query layer under almost every app I have owned: reporting, migrations, and data models that have to stay honest.',
+    icon: 'bxs-data',
+    color: '#38BDF8',
+    years: 9,
+  },
+  {
+    name: 'MySQL',
+    description:
+      'Relational store for earlier product and client sites, including the WordPress properties I maintained at Myriad.',
+    iconPath: techIconPaths.mysql,
+    color: '#4479A1',
+    years: 7,
+  },
+  {
+    name: 'GraphQL',
+    description:
+      'API layer at Botlink and Packet Digital. Typed schemas in front of PostGIS, Prisma, and Node for the flight tools.',
+    icon: 'bxl-graphql',
+    color: '#E10098',
+    years: 6,
+  },
+  {
+    name: 'MSSQL',
+    description:
+      'Microsoft SQL Server in shops that already standardized on it. Solid with schema and queries; less of the day-to-day now.',
+    iconPath: techIconPaths.mssql,
+    color: '#CC2927',
+    years: 4,
+  },
+  {
+    name: 'PostgreSQL',
+    description:
+      'Primary database on newer work, including huement.com on DigitalOcean and services that outgrew MySQL.',
+    icon: 'bxl-postgresql',
+    color: '#4169E1',
+    years: 7,
+  },
+  {
+    name: 'PostGIS',
+    description:
+      'Geospatial queries for the Navy and drone work at Botlink: coordinates, coverage areas, and mapped detections.',
+    icon: 'bxs-map',
+    color: '#7DCEA0',
+    years: 5,
+  },
+  {
+    name: 'MariaDB',
+    description:
+      'MySQL-compatible server I have run on smaller deployments and client hosting when Postgres was not the requirement.',
+    iconPath: techIconPaths.mariadb,
+    color: '#C0765A',
+    years: 5,
+  },
+  {
+    name: 'SQLite',
+    description:
+      'Local and embedded databases for tools, prototypes, and on-device storage that does not need its own server.',
+    iconPath: techIconPaths.sqlite,
+    color: '#6CB4EE',
+    years: 6,
+  },
+  {
+    name: 'Python',
+    description:
+      'From a statistics degree into scripting and glue code. Sits with TypeScript and PHP as a language I actually use.',
+    icon: 'bxl-python',
+    color: '#3776AB',
+    years: 8,
+  },
+  {
+    name: 'Django',
+    description:
+      'Python web framework for structured apps and admin-heavy tools. Secondary to the PHP and Node work, but not rusty.',
+    icon: 'bxl-django',
+    color: '#44B78B',
+    years: 4,
+  },
+  {
+    name: 'JavaScript',
+    description:
+      'The language under the front ends: interactions, build tooling, and the bridge into the TypeScript codebases.',
+    icon: 'bxl-javascript',
+    color: '#F7DF1E',
+    years: 10,
+  },
+  {
+    name: 'TypeScript',
+    description:
+      'Default for new work since Botlink. Flight plans, hardware state, and APIs typed so bad coordinates fail at compile time.',
+    icon: 'bxl-typescript',
+    color: '#3178C6',
+    years: 6,
+  },
+  {
+    name: 'Vue.js',
+    description:
+      'UI framework for the Navy scheduling tools and the Polli Flight interfaces at Packet Digital and Botlink.',
+    icon: 'bxl-vuejs',
+    color: '#4FC08D',
+    years: 6,
+  },
+  {
+    name: 'React.js',
+    description:
+      'Customer-facing apps at Myriad Mobile and Bushel, and the component model I still use for interactive product UI.',
+    icon: 'bxl-react',
+    color: '#61DAFB',
+    years: 7,
+  },
+  {
+    name: 'Next.js',
+    description:
+      'React framework for sites that need routing and a real rendering strategy instead of a single-page bundle.',
+    iconPath: techIconPaths.nextdotjs,
+    color: '#FFFFFF',
+    years: 4,
+  },
+  {
+    name: 'Node.js',
+    description:
+      'Runtime that tied Botlink’s GraphQL, Prisma, and PostGIS services together, and the one I use for tooling.',
+    icon: 'bxl-nodejs',
+    color: '#339933',
+    years: 6,
+  },
+  {
+    name: 'AngularJS',
+    description:
+      'The 1.x apps at Myriad: features and maintenance that kept client projects shipping while newer stacks came in.',
+    icon: 'bxl-angular',
+    color: '#DD0031',
+    years: 5,
+  },
+  {
+    name: 'Ionic',
+    description:
+      'Hybrid mobile UI on top of web tech, in the same family as the Cordova and Capacitor apps I have published.',
+    iconPath: techIconPaths.ionic,
+    color: '#3880FF',
+    years: 4,
+  },
+  {
+    name: 'Capacitor',
+    description:
+      'The newer shell for wrapping a web app as an Android or iOS binary. Newer on my timeline than Cordova.',
+    iconPath: techIconPaths.capacitor,
+    color: '#119EFF',
+    years: 3,
+  },
+  {
+    name: 'Android',
+    description:
+      'Hybrid and Java apps published to Google Play, including drone control at Botlink and my own game, Luma Shapes.',
+    icon: 'bxl-android',
+    color: '#3DDC84',
+    years: 6,
+  },
+  {
+    name: 'iOS',
+    description:
+      'The other half of those store releases. Same product goals, Apple signing, and App Store shipping beside Android.',
+    icon: 'bxl-apple',
+    color: '#F5F5F7',
+    years: 6,
+  },
+  {
+    name: 'Java',
+    description:
+      'Android and the DJI SDK wrapper at Botlink: the native side when TypeScript could not talk to the aircraft directly.',
+    icon: 'bxl-java',
+    color: '#E76F00',
+    years: 5,
+  },
+  {
+    name: 'Swift',
+    description:
+      'Enough iOS-native work to ship and maintain beside the hybrid apps. Not my primary language, and not foreign.',
+    iconPath: techIconPaths.swift,
+    color: '#F05138',
+    years: 3,
+  },
+];
