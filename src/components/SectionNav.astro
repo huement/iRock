@@ -1,0 +1,127 @@
+---
+const sections = [
+  { id: 'work', label: 'Projects', icon: 'bxs-tv' },
+  { id: 'timeline', label: 'Employment', icon: 'bxs-time' },
+  { id: 'hobbies', label: 'Hobbies', icon: 'bxs-dog' },
+  { id: 'socialmedia', label: 'Social', icon: 'bxs-star' },
+  { id: 'contact', label: 'Contact', icon: 'bxs-contact' },
+];
+---
+
+<div id="header-sentinel" class="header-sentinel" aria-hidden="true"></div>
+<header
+  id="site-header"
+  class="site-header section-nav"
+  aria-label="Page sections"
+>
+  <div class="section-nav-inner">
+    {
+      sections.map(({ id, label, icon }) => (
+        <a href={`#${id}`} class="section-nav-link" aria-current="false">
+          <span class="section-nav-link__plate" aria-hidden="true" />
+          <span
+            class="section-nav-link__plate section-nav-link__plate--offset"
+            aria-hidden="true"
+          />
+          <span class="section-nav-link__face">
+            <i class={`bx ${icon} icon-nav`} />
+            <span class="nav-label">{label}</span>
+          </span>
+        </a>
+      ))
+    }
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    const sections = ['work', 'timeline', 'hobbies', 'socialmedia', 'contact'];
+    const nav = document.getElementById('site-header');
+    const navInner = nav && nav.querySelector('.section-nav-inner');
+    const sentinel = document.getElementById('header-sentinel');
+    if (!nav || !navInner || !sentinel) return;
+
+    const links = nav.querySelectorAll('a[href^="#"]');
+    if (!links.length) return;
+
+    let lastScrollY = window.scrollY;
+    let activeId = null;
+
+    function setActiveFromScroll() {
+      const navHeight = nav.offsetHeight || 60;
+      const scrollPosition = window.scrollY + navHeight + 80;
+      let currentSectionId = sections[0];
+
+      sections.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        if (scrollPosition >= top) currentSectionId = id;
+      });
+
+      const isAtBottom =
+        window.innerHeight + window.scrollY >= document.body.offsetHeight - 50;
+      if (isAtBottom) currentSectionId = sections[sections.length - 1];
+
+      links.forEach((a) => {
+        const isActive = a.getAttribute('href') === '#' + currentSectionId;
+        a.classList.toggle('active', isActive);
+        a.setAttribute('aria-current', isActive ? 'page' : 'false');
+
+        if (isActive && activeId !== currentSectionId) {
+          activeId = currentSectionId;
+          if (window.innerWidth < 768) {
+            const linkLeft = a.offsetLeft;
+            const linkWidth = a.offsetWidth;
+            const containerWidth = navInner.offsetWidth;
+            navInner.scrollTo({
+              left: linkLeft - containerWidth / 2 + linkWidth / 2,
+              behavior: 'smooth',
+            });
+          }
+        }
+      });
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (!entry.isIntersecting) {
+          nav.classList.add('is-stuck');
+        } else {
+          nav.classList.remove('is-stuck', 'scroll-down', 'scroll-up');
+        }
+      },
+      { threshold: 0, rootMargin: '0px' }
+    );
+    observer.observe(sentinel);
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        setActiveFromScroll();
+        if (!nav.classList.contains('is-stuck')) return;
+        const currentScrollY = window.scrollY;
+
+        if (window.innerWidth < 500) {
+          nav.classList.remove('scroll-down', 'scroll-up');
+          lastScrollY = currentScrollY;
+          return;
+        }
+
+        if (currentScrollY > lastScrollY) {
+          nav.classList.remove('scroll-up');
+          nav.classList.add('scroll-down');
+        } else {
+          nav.classList.remove('scroll-down');
+          nav.classList.add('scroll-up');
+        }
+        lastScrollY = currentScrollY;
+      },
+      { passive: true }
+    );
+
+    setActiveFromScroll();
+  })();
+</script>

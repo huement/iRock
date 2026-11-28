@@ -2,7 +2,7 @@
 @plugin "@tailwindcss/typography";
 @plugin "flowbite/plugin";
 @source "../node_modules/flowbite";
-@import 'boxicons/css/boxicons.min.css';
+@import './boxicons.css';
 @import './cyber.css';
 
 /* ==========================================================================
@@ -83,6 +83,8 @@ body::after {
   width: 3px;
   pointer-events: none;
   z-index: 99;
+  opacity: 0;
+  transition: opacity 0.45s ease;
 }
 
 body::before {
@@ -95,6 +97,11 @@ body::after {
   right: 0;
   background: linear-gradient(180deg, transparent, var(--cyberBlue), transparent);
   box-shadow: -4px 0 20px color-mix(in srgb, var(--cyberBlue) 50%, transparent);
+}
+
+body.is-scrolling::before,
+body.is-scrolling::after {
+  opacity: 1;
 }
 
 /* ==========================================================================
@@ -152,7 +159,9 @@ body::after {
   width: 100%;
   display: block;
   position: relative;
-  z-index: 9999;
+  /* Under the sticky section nav (z-index: 1000) so a wave
+     scrolling past the header cannot cover the links. */
+  z-index: 30;
 }
 
 .nav-wave[data-wave-face='top'] {
@@ -455,6 +464,19 @@ body::after {
   -webkit-text-fill-color: transparent;
   animation: text-flow 6s linear infinite;
   font-weight: 700;
+}
+
+.hobby-projects-title {
+  background: linear-gradient(
+    90deg,
+    var(--cyberYellow),
+    var(--cyberRed),
+    var(--cyberYellow)
+  );
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: text-flow 6s linear infinite;
 }
 
 .bg-main-gradient {
@@ -933,7 +955,8 @@ body::after {
   }
 
   /* Ensure cool-title gradient text renders on static elements */
-  .cool-title {
+  .cool-title,
+  .hobby-projects-title {
     display: inline-block !important;
     -webkit-background-clip: text !important;
     -webkit-text-fill-color: transparent !important;
@@ -953,5 +976,62 @@ body::after {
     justify-content: flex-start !important;
     padding-left: 1rem !important;
     padding-right: 1rem !important;
+  }
+}
+
+/* SVG morphing blob behind the hobbies heading.
+   The heading sits on the blob's two-thirds line: two thirds above, one third below.
+   Top padding tracks the blob so the shape stays inside this section, under the timeline. */
+#hobbies {
+  padding-top: calc(min(26rem, 72vw) * 0.72 + 2.5rem);
+}
+
+.blob {
+  position: absolute;
+  left: 50%;
+  top: 70%;
+  z-index: 0;
+  width: min(26rem, 72vw);
+  transform: translate(-65%, -56.67%);
+  pointer-events: none;
+}
+
+.blob svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(12px 14px 0 var(--waveDark));
+  animation: blob-move 24s ease-in-out infinite;
+}
+
+@keyframes blob-move {
+  0% {
+    transform: scale(1) rotate(0deg);
+    fill: var(--cyberCyan);
+  }
+  25% {
+    transform: scale(0.86) rotate(55deg);
+    fill: var(--cyberGreen);
+  }
+  50% {
+    transform: scale(0.72) rotate(180deg);
+    fill: var(--cyberBlue);
+  }
+  75% {
+    transform: scale(0.86) rotate(55deg);
+    fill: var(--cyberCyanDark);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    fill: var(--cyberCyan);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob svg {
+    animation: none;
+    fill: var(--cyberCyan);
   }
 }

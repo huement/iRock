@@ -121,7 +121,6 @@ const schemaMarkup = {
     </div>
 
     <script>
-      import { initFlowbite } from 'flowbite';
       import '@huement/cosmicwave';
       import { attachWaveBubbles } from '../utils/waveBubbles';
 
@@ -139,13 +138,33 @@ const schemaMarkup = {
       document.addEventListener('DOMContentLoaded', initBubbles);
       document.addEventListener('astro:page-load', initBubbles);
 
-      // Initial page load initialization
-      initFlowbite();
+      const armEdgeGlow = () => {
+        const root = document.documentElement;
+        if (root.dataset.edgeGlow === '1') return;
+        root.dataset.edgeGlow = '1';
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-      // Re-initialize when navigating with Astro View Transitions
-      document.addEventListener('astro:page-load', () => {
-        initFlowbite();
-      });
+        let lastY = document.scrollingElement?.scrollTop ?? 0;
+        let idleTimer = 0;
+        const onScroll = () => {
+          const y = document.scrollingElement?.scrollTop ?? window.scrollY;
+          const goingDown = y > lastY;
+          lastY = y;
+          if (!goingDown) return;
+          document.body.classList.add('is-scrolling');
+          window.clearTimeout(idleTimer);
+          idleTimer = window.setTimeout(() => {
+            document.body.classList.remove('is-scrolling');
+          }, 220);
+        };
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        document.scrollingElement?.addEventListener('scroll', onScroll, {
+          passive: true,
+        });
+      };
+
+      armEdgeGlow();
     </script>
   </body>
 </html>

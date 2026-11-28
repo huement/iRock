@@ -154,17 +154,19 @@ import { keyTechnologies } from '../data/portfolio';
           class="flex flex-wrap content-start gap-2 p-3 transform-gpu lg:col-span-3"
         >
           {keyTechnologies.map((tech, index) => (
-            <span
+            <button
+              type="button"
               class:list={[
-                'software-tag inline-flex items-center gap-1 px-3 py-1 text-xs font-mono font-semibold text-slate-300 bg-slate-900 border border-slate-800 rounded-md transition-[color,background-color,border-color,box-shadow] duration-300',
+                'software-tag inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-800 bg-slate-900 px-3 py-1 font-mono text-xs font-semibold text-slate-300 transition-[color,background-color,border-color,box-shadow] duration-300 hover:border-cyan-400/60 hover:text-white',
                 index === 0 && 'is-active',
               ]}
+              aria-pressed={index === 0 ? 'true' : 'false'}
             >
-              <span class="text-pink-500 font-bold">
+              <span class="font-bold text-pink-500">
                 {String(index + 1).padStart(2, '0')} |{' '}
               </span>
               {tech.name}
-            </span>
+            </button>
           ))}
         </div>
 
@@ -256,49 +258,91 @@ import { keyTechnologies } from '../data/portfolio';
     const detail = document.getElementById('tech-detail');
     if (!wrap || !detail) return;
 
-    const tags = Array.from(wrap.querySelectorAll('.software-tag'));
-    const cards = Array.from(detail.querySelectorAll('.tech-detail-card'));
+    const tags = Array.from(wrap.querySelectorAll<HTMLButtonElement>('.software-tag'));
+    const cards = Array.from(detail.querySelectorAll<HTMLElement>('.tech-detail-card'));
     if (!tags.length || tags.length !== cards.length) return;
 
     let index = 0;
     let fadeTimer = 0;
+    let resumeTimer = 0;
+    let holdUntil = 0;
     const reduceMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
 
+    const markActive = (next: number) => {
+      tags.forEach((tag, i) => {
+        tag.classList.toggle('is-active', i === next);
+        tag.setAttribute('aria-pressed', i === next ? 'true' : 'false');
+      });
+    };
+
     // Fade the current copy out, then fade the next one in. Overlapping the
     // two descriptions reads as garbled text, and the frame around them never moves.
-    const show = (next: number) => {
+    // A click skips that wait so the chosen card is on screen in the same frame.
+    const show = (next: number, immediate = false) => {
       if (next === index) return;
       window.clearTimeout(fadeTimer);
-      const prev = index;
-      const prevCard = cards[prev];
+      const prevCard = cards[index];
       const nextCard = cards[next];
+      markActive(next);
+      index = next;
 
-      tags[prev]?.classList.remove('is-active');
-      tags[next]?.classList.add('is-active');
+      const revealNext = () => {
+        if (index !== next) return;
+        nextCard?.classList.remove('opacity-0', 'pointer-events-none');
+        nextCard?.setAttribute('aria-hidden', 'false');
+        nextCard?.removeAttribute('inert');
+      };
+
+      if (immediate || reduceMotion) {
+        cards.forEach((card) => {
+          card.style.transition = 'none';
+        });
+        prevCard?.classList.add('opacity-0', 'pointer-events-none');
+        prevCard?.setAttribute('aria-hidden', 'true');
+        prevCard?.setAttribute('inert', '');
+        revealNext();
+        requestAnimationFrame(() => {
+          cards.forEach((card) => {
+            card.style.transition = '';
+          });
+        });
+        return;
+      }
+
       prevCard?.classList.add('opacity-0', 'pointer-events-none');
       prevCard?.setAttribute('aria-hidden', 'true');
       prevCard?.setAttribute('inert', '');
-      index = next;
 
-      fadeTimer = window.setTimeout(
-        () => {
-          if (index !== next) return;
-          nextCard?.classList.remove('opacity-0', 'pointer-events-none');
-          nextCard?.setAttribute('aria-hidden', 'false');
-          nextCard?.removeAttribute('inert');
-        },
-        reduceMotion ? 0 : 260
-      );
+      fadeTimer = window.setTimeout(revealNext, 260);
     };
 
     const startCycle = () => {
       window.clearInterval(techTimer);
-      techTimer = window.setInterval(() => {
-        show((index + 1) % tags.length);
-      }, 2200);
+      window.clearTimeout(resumeTimer);
+      const wait = Math.max(0, holdUntil - Date.now());
+      const begin = () => {
+        holdUntil = 0;
+        window.clearInterval(techTimer);
+        techTimer = window.setInterval(() => {
+          show((index + 1) % tags.length);
+        }, 2200);
+      };
+      if (wait > 0) {
+        resumeTimer = window.setTimeout(begin, wait);
+        return;
+      }
+      begin();
     };
+
+    tags.forEach((tag, tagIndex) => {
+      tag.addEventListener('click', () => {
+        show(tagIndex, true);
+        holdUntil = Date.now() + 5000;
+        startCycle();
+      });
+    });
 
     // Below the fold. Wait until the section is near the viewport, then
     // until the browser is idle, so the timer never runs during first paint.

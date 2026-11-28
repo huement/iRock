@@ -70,7 +70,8 @@ Shop3D relights the fitted GLB under Beach and Nightclub HDRIs without rebaking.
   </figure>
 </div>
     `,
-    imageKey: 'shop3d.gif',
+    imageKey: 'shop3d.jpg',
+    loadedGifKey: 'shop3d.gif',
     lightboxImageKey: 'shop3d.png',
     videoKey: 'revolve.mp4',
     ctaUrl: 'https://github.com/jml-derek-scott/revolve',
@@ -122,8 +123,9 @@ A sensory game for babies and toddlers. Tap a shape, get a sound and a little an
 * Most of the pixel art started in **Higgsfield.ai**. I cleaned it up after that.
 * It runs on Android phones, including the slower ones.
     `,
-    imageKey: 'luma.gif',
-    lightboxImageKey: 'luma.gif',
+    imageKey: 'luma.jpg',
+    loadedGifKey: 'luma.gif',
+    lightboxImageKey: 'luma.png',
     tags: ['Godot', 'Android', 'Musical', 'Pixel Art'],
     gridClass: 'col-span-1 md:col-span-1 lg:col-span-4',
     ctaUrl:
@@ -198,6 +200,7 @@ My YouTube channel. Tech and coding videos. I animate them, and a good bit of th
     imageKey: 'bare.jpg',
     loadedGifKey: 'bare-thumb.gif',
     lightboxImageKey: 'bare-600.gif',
+    videoKey: 'bones-intro.mp4',
     tags: ['YouTube', 'Video', 'Animation', 'Voiceover'],
     gridClass: 'col-span-1 md:col-span-1 lg:col-span-7',
     cardClass: 'card card-highlight',
@@ -514,6 +517,10 @@ export interface Hobby {
   imageKey: string;
   /** Optional gif in src/assets/imgs. The still (imageKey) loads first; this swaps in after the first scroll. */
   loadedGifKey?: string;
+  /** Optional gif in src/assets/imgs. Shown in the lightbox when the image is clicked. The thumbnail stays the still. */
+  lightboxGifKey?: string;
+  /** Optional still in src/assets/imgs. Shown in the lightbox when the image is clicked. */
+  loadedImageKey?: string;
   /** Optional: filename in public/videos/ (e.g. "demo.mp4") to play in lightbox modal */
   videoKey?: string;
   /** Optional: link to repo or project (e.g. GitHub) */
@@ -523,16 +530,20 @@ export interface Hobby {
 
 export const hobbies: Hobby[] = [
   {
-    title: 'Game Art',
+    title: 'RPG Game',
     imageKey: 'arcanum.jpg',
     loadedGifKey: 'arcanum.gif',
     videoKey: 'shard-rain.mp4',
-    description:
-      'This is my latest game. Its on itch.io, titled \"Shards of Arcanum\". Its a 3d horror RPG. You can play it here: https://huement.itch.io/shards-of-arcanum',
+    href: 'https://huement.itch.io/shards-of-arcanum',
+    description: [
+      'This is my latest game. Its on itch.io, titled "Shards of Arcanum".',
+      'Its a 3d horror RPG. You can play it here: https://huement.itch.io/shards-of-arcanum',
+      'and you can download the source code on Github at https://github.com/huement/cotu',
+    ],
   },
   {
     title: 'Godot',
-    imageKey: 'godot.png',
+    imageKey: 'godot.jpg',
     videoKey: 'shooter-preview.mp4',
     description: [
       'Classic 2D shooter in Godot: GDScript, movement, shooting, and screen wrap.',
@@ -540,11 +551,12 @@ export const hobbies: Hobby[] = [
     ],
   },
   {
-    title: 'Video',
-    imageKey: 'video-gen.png',
-    videoKey: 'bones-intro.mp4',
+    title: 'Arduino Coding',
+    imageKey: 'lcd-setup.jpg',
+    loadedImageKey: 'lcd.jpg',
+    href: 'https://github.com/huement/Mac-LCDLED',
     description:
-      'Video editing and motion: Premiere Pro, starfield backgrounds, and bringing ideas to the timeline.',
+      "Checkout this cool Arduino LCD setup I built a while back. It displays system stats and is a fun project to play with. It's on Github at https://github.com/huement/Mac-LCDLED . It requires a Python script to pull the stats, which is also included and is geared towards AMD GPUs.",
   },
   {
     title: 'Music Visualizer (ViveWorld)',
@@ -557,32 +569,35 @@ export const hobbies: Hobby[] = [
     ],
   },
   {
-    title: 'Hackintosh (OpenCore)',
-    imageKey: 'hackintosh-oc.png',
+    title: 'Dashboards',
+    imageKey: 'uv-promo.png',
+    lightboxGifKey: 'uv-promo.gif',
+    href: 'https://github.com/johnny13/uv-dashboard-kit',
     description: [
-      'Here is a little showing off of my latest OpenCore config and macOS Sonoma on custom hardware.',
-      "Im somewhat of a macOS expert, I've spent hours tweaking kexts and getting macOS on non standard hardware.",
+      'One of the more niche projects I created, a Cyberpunk themed dashboard UI Kit. It features loads of custom components and UI elements, and offers a fancy futuristic user experience. ',
+      'It has graphs, charts, tables, a notes app, and plent of other features. The free version is on Github.',
     ],
   },
   {
     title: 'Hackintosh Build',
     imageKey: 'hackintosh.png',
-    href: 'https://github.com/johnny13/OSX-LCD',
+    loadedImageKey: 'hackintosh-oc.png',
     description: [
-      'This is a custom macOS build I put together. DDR5 Ram, Liquid Cooled GPU & CPU.',
-      'I take pride in having an overclocked, unlocked and ready to rock mac :D',
-      'I wrote the code that runs the system stats LED screen. ',
+      'Latest OpenCore config and macOS Sonoma on custom hardware.',
+      'Custom Hardware:Liquid Cooled GPU & CPU makes this beyond a simple hackintosh.',
+      'Ive been involved in the OSX86 scene for years, all the way back to getting messages to work on Snow Leopard.',
     ],
   },
   {
-    title: 'Overworld',
-    imageKey: 'overworld-preview.png',
+    title: 'WatchWhatYouSay',
+    imageKey: 'WatchWhatYouSay.jpg',
     description:
-      'Pixel art overworld: dungeon rooms, arcade cabinets, dance pads, and a bit of ghost-quest atmosphere.',
+      'Vector Artwork Wallpaper I created a while back. I use it as my desktop background. I think its fun.',
   },
   {
     title: 'Paco',
     imageKey: 'paco.png',
+    videoKey: 'paco.mp4',
     description:
       'This little guy has been by my side for many years. He is my best friend and is often at my feet or watching me from the bed while I work.',
   },
@@ -732,20 +747,20 @@ export const keyTechnologies: KeyTechnology[] = [
     years: 9,
   },
   {
-    name: 'SASS',
-    description:
-      'Same family as SCSS. Still comfortable in older pipelines and team codebases that compile the indented syntax.',
-    icon: 'bxl-sass',
-    color: '#CC6699',
-    years: 8,
-  },
-  {
     name: 'CSS',
     description:
       'Layout, motion, and responsive systems. I treat this as a design tool, and it is under every interface I have shipped.',
     icon: 'bxl-css3',
     color: '#1572B6',
     years: 10,
+  },
+  {
+    name: 'Tailwind',
+    description:
+      'Utility CSS for new interfaces. This site and TrendForge are both Tailwind.',
+    icon: 'bxl-tailwind-css',
+    color: '#06B6D4',
+    years: 4,
   },
   {
     name: 'HTML',
@@ -766,10 +781,10 @@ export const keyTechnologies: KeyTechnology[] = [
   {
     name: 'LESS',
     description:
-      'Stylesheet language from the RealTruck-era asset pipelines, and still familiar when a legacy build has not moved to Sass.',
+      'Stylesheet language from the RealTruck-era asset pipelines, and still familiar when a legacy build has not moved to Sass, CSS in JS or something else.',
     icon: 'bxl-less',
     color: '#6B9BD1',
-    years: 6,
+    years: 4,
   },
   {
     name: 'Stylus',
@@ -793,7 +808,7 @@ export const keyTechnologies: KeyTechnology[] = [
       'Relational store for earlier product and client sites, including the WordPress properties I maintained at Myriad.',
     iconPath: techIconPaths.mysql,
     color: '#4479A1',
-    years: 7,
+    years: 9,
   },
   {
     name: 'GraphQL',
@@ -801,7 +816,7 @@ export const keyTechnologies: KeyTechnology[] = [
       'API layer at Botlink and Packet Digital. Typed schemas in front of PostGIS, Prisma, and Node for the flight tools.',
     icon: 'bxl-graphql',
     color: '#E10098',
-    years: 6,
+    years: 4,
   },
   {
     name: 'MSSQL',
@@ -817,7 +832,7 @@ export const keyTechnologies: KeyTechnology[] = [
       'Primary database on newer work, including huement.com on DigitalOcean and services that outgrew MySQL.',
     icon: 'bxl-postgresql',
     color: '#4169E1',
-    years: 7,
+    years: 5,
   },
   {
     name: 'PostGIS',
@@ -849,7 +864,15 @@ export const keyTechnologies: KeyTechnology[] = [
       'From a statistics degree into scripting and glue code. Sits with TypeScript and PHP as a language I actually use.',
     icon: 'bxl-python',
     color: '#3776AB',
-    years: 8,
+    years: 6,
+  },
+  {
+    name: 'Go',
+    description:
+      'Used at Packet Digital and on my own projects. Small services and tools where a single binary is the point.',
+    icon: 'bxl-go-lang',
+    color: '#00ADD8',
+    years: 3,
   },
   {
     name: 'Django',
@@ -858,6 +881,22 @@ export const keyTechnologies: KeyTechnology[] = [
     icon: 'bxl-django',
     color: '#44B78B',
     years: 4,
+  },
+  {
+    name: 'Claude',
+    description:
+      'The model I use when I am writing, reviewing code, or talking through a design.',
+    iconPath: techIconPaths.claude,
+    color: '#D97757',
+    years: 2,
+  },
+  {
+    name: 'Hugging Face',
+    description:
+      'Where I pull models for TrendForge and the other experiments. Inference and weights, not training a foundation model.',
+    iconPath: techIconPaths.huggingface,
+    color: '#FFD21E',
+    years: 3,
   },
   {
     name: 'JavaScript',
@@ -881,7 +920,7 @@ export const keyTechnologies: KeyTechnology[] = [
       'UI framework for the Navy scheduling tools and the Polli Flight interfaces at Packet Digital and Botlink.',
     icon: 'bxl-vuejs',
     color: '#4FC08D',
-    years: 6,
+    years: 5,
   },
   {
     name: 'React.js',
@@ -890,6 +929,14 @@ export const keyTechnologies: KeyTechnology[] = [
     icon: 'bxl-react',
     color: '#61DAFB',
     years: 7,
+  },
+  {
+    name: 'Three.js',
+    description:
+      'Browser 3D. Shop3D spins the garment models, and the ViveWorld visualizer is a Three.js scene.',
+    iconPath: techIconPaths.threedotjs,
+    color: '#FFFFFF',
+    years: 4,
   },
   {
     name: 'Next.js',
@@ -910,7 +957,7 @@ export const keyTechnologies: KeyTechnology[] = [
   {
     name: 'AngularJS',
     description:
-      'The 1.x apps at Myriad: features and maintenance that kept client projects shipping while newer stacks came in.',
+      'I started with AngularJS in 2013. It was the 1.x apps at FreshLime and used until the 2.x apps were released in 2016, Ive used the more modern stack on a few client apps since then.',
     icon: 'bxl-angular',
     color: '#DD0031',
     years: 5,
@@ -918,18 +965,18 @@ export const keyTechnologies: KeyTechnology[] = [
   {
     name: 'Ionic',
     description:
-      'Hybrid mobile UI on top of web tech, in the same family as the Cordova and Capacitor apps I have published.',
+      'Hybrid mobile UI on top of web tech, in the same family as the Cordova and Capacitor apps I have published. Used for FreshLime, and some client apps since then.',
     iconPath: techIconPaths.ionic,
     color: '#3880FF',
-    years: 4,
+    years: 3,
   },
   {
     name: 'Capacitor',
     description:
-      'The newer shell for wrapping a web app as an Android or iOS binary. Newer on my timeline than Cordova.',
+      'The newer shell for wrapping a web app as an Android or iOS binary. Newer on my timeline than Cordova. Used heavily at Botlink / Packet Digital.',
     iconPath: techIconPaths.capacitor,
     color: '#119EFF',
-    years: 3,
+    years: 6,
   },
   {
     name: 'Android',

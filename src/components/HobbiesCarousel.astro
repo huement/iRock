@@ -5,29 +5,35 @@ import { hobbies } from '../data/portfolio';
 // Import hobby images from src/assets so Astro optimizes them at build time
 import gameartPreview from '../assets/imgs/arcanum.jpg';
 import arcanumGif from '../assets/imgs/arcanum.gif';
-import godotImg from '../assets/imgs/godot.png';
+import godotImg from '../assets/imgs/godot.jpg';
 import godotGif from '../assets/imgs/shooter.gif';
 import vizImg from '../assets/imgs/vizualizer.png';
 import vizGif from '../assets/imgs/vizualizer.gif';
+import uvPromo from '../assets/imgs/uv-promo.png';
+import uvPromoGif from '../assets/imgs/uv-promo.gif';
 import hackintoshOc from '../assets/imgs/hackintosh-oc.png';
 import hackintoshImg from '../assets/imgs/hackintosh.png';
-import overworldPreview from '../assets/imgs/overworld-preview.png';
+import WatchWhatYouSay from '../assets/imgs/WatchWhatYouSay.jpg';
 import pacoImg from '../assets/imgs/paco.png';
-import videoGen from '../assets/imgs/video-gen.png';
+import lcdSetup from '../assets/imgs/lcd-setup.jpg';
+import lcdImg from '../assets/imgs/lcd.jpg';
 import theEnd from '../assets/imgs/the-end.png';
 
 const hobbyImages: Record<string, ImageMetadata> = {
   'arcanum.jpg': gameartPreview,
   'arcanum.gif': arcanumGif,
-  'godot.png': godotImg,
+  'godot.jpg': godotImg,
   'shooter.gif': godotGif,
   'vizualizer.png': vizImg,
   'vizualizer.gif': vizGif,
+  'uv-promo.png': uvPromo,
+  'uv-promo.gif': uvPromoGif,
   'hackintosh-oc.png': hackintoshOc,
   'hackintosh.png': hackintoshImg,
-  'overworld-preview.png': overworldPreview,
+  'WatchWhatYouSay.jpg': WatchWhatYouSay,
   'paco.png': pacoImg,
-  'video-gen.png': videoGen,
+  'lcd-setup.jpg': lcdSetup,
+  'lcd.jpg': lcdImg,
   'the-end.png': theEnd,
 };
 
@@ -42,36 +48,68 @@ const baseUrl = import.meta.env.BASE_URL;
 const hobbyData = await Promise.all(
   hobbies.map(async (hobby) => {
     const img = hobbyImages[hobby.imageKey];
-    if (!img) return { ...hobby, imageHref: null };
+    if (!img) {
+      return {
+        ...hobby,
+        imageHref: null,
+        loadedImageHref: null,
+        lightboxGifHref: null,
+      };
+    }
     const full = await getImage({
       src: img,
       width: LIGHTBOX_WIDTH,
       height: LIGHTBOX_HEIGHT,
       format: 'webp',
     });
-    return { ...hobby, imageHref: full.src };
+    const alt = hobby.loadedImageKey
+      ? hobbyImages[hobby.loadedImageKey]
+      : undefined;
+    const loaded = alt
+      ? await getImage({
+          src: alt,
+          width: LIGHTBOX_WIDTH,
+          height: LIGHTBOX_HEIGHT,
+          format: 'webp',
+        })
+      : null;
+    const lightboxGif = hobby.lightboxGifKey
+      ? hobbyImages[hobby.lightboxGifKey]
+      : undefined;
+    return {
+      ...hobby,
+      imageHref: full.src,
+      loadedImageHref: loaded?.src ?? null,
+      lightboxGifHref: lightboxGif?.src ?? null,
+    };
   })
 );
 ---
 
-<section
-  id="hobbies"
-  class="relative z-0 bg-slate-950/80 pb-24 pt-20 sm:pb-[120px] sm:pt-[80px]"
->
+<section id="hobbies" class="relative z-0 bg-slate-950/80 pb-24 sm:pb-[120px]">
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <!-- 1. Header Section -->
-    <div class="reveal-on-scroll opacity-0 translate-y-8 transition-all duration-700 ease-out flex flex-col items-center justify-center text-center mb-8 sm:mb-12">
-      <!-- Glowing Chip Icon -->
-      <div class="relative flex items-center justify-center mb-4 mt-16 sm:mt-[100px]">
-        <div class="absolute w-28 h-28 bg-indigo-500/30 rounded-full blur-2xl pointer-events-none"></div>
-        <i class="bx bxs-chip text-6xl sm:text-8xl text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-500 animate-pulse drop-shadow-[0_0_25px_rgba(0,240,255,0.5)]"></i>
+    <div class="reveal-on-scroll relative opacity-0 translate-y-8 transition-all duration-700 ease-out flex flex-col items-center justify-center text-center mb-8 sm:mb-12">
+      <!-- MORPHING SVG -->
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 600 600">
+          <path d="M431.3 121.9c22 40.1 11.3 97.5 13.3 146.9 2 49.5 16.6 91.1 4.3 121.8-12.2 30.6-51.3 50.4-88.5 55.1-37.1 4.7-72.4-5.7-108.8-17.1-36.5-11.3-74.1-23.7-104-52-29.9-28.2-52-72.4-48.4-115.4 3.5-43 32.7-84.8 70.5-122.2 37.7-37.3 84-70.2 134.5-75.1 50.4-5 105.1 17.9 127.1 58z">
+            <animate
+              attributeName="d"
+              dur="8s"
+              repeatCount="indefinite"
+              values="M431.3 121.9c22 40.1 11.3 97.5 13.3 146.9 2 49.5 16.6 91.1 4.3 121.8-12.2 30.6-51.3 50.4-88.5 55.1-37.1 4.7-72.4-5.7-108.8-17.1-36.5-11.3-74.1-23.7-104-52-29.9-28.2-52-72.4-48.4-115.4 3.5-43 32.7-84.8 70.5-122.2 37.7-37.3 84-70.2 134.5-75.1 50.4-5 105.1 17.9 127.1 58z;
+					
+									M404.4 176.7c20.9 16.4 20.8 58.8 38.8 106.2 18.1 47.4 54.4 99.7 40.9 123.6-13.5 23.9-76.7 19.3-131.6 40.4-54.8 21-101.2 67.7-150.5 71.7-49.4 4.1-101.7-34.5-107.8-81.9C88 389.2 128 333 144.2 278c16.2-55.1 8.5-108.8 30.5-125 22-16.1 73.7 5.5 120.4 11.3 46.7 5.9 88.5-3.9 109.3 12.4z;
+                  
+                  M431.3 121.9c22 40.1 11.3 97.5 13.3 146.9 2 49.5 16.6 91.1 4.3 121.8-12.2 30.6-51.3 50.4-88.5 55.1-37.1 4.7-72.4-5.7-108.8-17.1-36.5-11.3-74.1-23.7-104-52-29.9-28.2-52-72.4-48.4-115.4 3.5-43 32.7-84.8 70.5-122.2 37.7-37.3 84-70.2 134.5-75.1 50.4-5 105.1 17.9 127.1 58z;"
+            />
+          </path>
+        </svg>
       </div>
 
-      <h2 class="text-4xl sm:text-6xl md:text-7xl font-black font-saira uppercase tracking-tight text-white">
-        HOBBY{' '}
-        <span class="bg-gradient-to-r from-cyan-400 via-indigo-400 to-pink-500 bg-clip-text text-transparent">
-          PROJECTS
-        </span>
+      <h2 class="relative z-10 text-4xl sm:text-6xl md:text-7xl font-black font-saira uppercase tracking-tight text-white">
+        HOBBY <span class="hobby-projects-title inline-block">PROJECTS</span>
       </h2>
     </div>
 
@@ -90,11 +128,20 @@ const hobbyData = await Promise.all(
           {hobbyData.map((hobby, index) => {
             const img = hobbyImages[hobby.imageKey];
             if (!img) return null;
-            const isVideo = !!hobby.videoKey;
+            const isVideo =
+              !!hobby.videoKey &&
+              !hobby.loadedImageHref &&
+              !hobby.lightboxGifHref;
             const videoUrl = isVideo
               ? `${baseUrl}/videos/${hobby.videoKey}`
               : '';
-            const mediaSrc = isVideo ? videoUrl : (hobby.imageHref ?? '#');
+            const mediaSrc = hobby.lightboxGifHref
+              ? hobby.lightboxGifHref
+              : hobby.loadedImageHref
+                ? hobby.loadedImageHref
+                : isVideo
+                  ? videoUrl
+                  : (hobby.imageHref ?? '#');
             const deferredGif = hobby.loadedGifKey
               ? hobbyImages[hobby.loadedGifKey]?.src
               : undefined;
@@ -188,7 +235,7 @@ const hobbyData = await Promise.all(
                       data-repo-url={hobby.href || ''}
                     >
                       <i class="bx bx-expand-alt"></i>
-                      <span>Matrix View</span>
+                      <span>Maximize View</span>
                     </button>
                   </div>
                 </div>
@@ -480,16 +527,19 @@ const hobbyData = await Promise.all(
         }
       }
 
-      // Populate Description
+      // Populate Description. Links are filled in only after the
+      // hobbies GIF batch has started, so the first paint stays plain text.
       if (modalDesc) {
+        const renderLine = (line: string) =>
+          hobbyLinksReady() ? linkifyHtml(line) : escapeHtml(line);
         if (Array.isArray(descData)) {
           modalDesc.innerHTML = `
             <ul class="space-y-2 list-none pl-0">
-              ${descData.map((line: string) => `<li class="flex items-start gap-2"><span>${line}</span></li>`).join('')}
+              ${descData.map((line: string) => `<li class="flex items-start gap-2"><span>${renderLine(line)}</span></li>`).join('')}
             </ul>
           `;
         } else {
-          modalDesc.innerHTML = `<p>${descData}</p>`;
+          modalDesc.innerHTML = `<p>${renderLine(String(descData))}</p>`;
         }
       }
 
@@ -539,22 +589,81 @@ const hobbyData = await Promise.all(
     });
   }
 
-  function loadDeferredHobbyGifs() {
-    document
-      .querySelectorAll<HTMLImageElement>('img[data-deferred-gif]')
-      .forEach((img) => {
-        const gif = img.dataset.deferredGif;
-        if (!gif || img.dataset.gifLoaded === 'true') return;
-        img.dataset.gifLoaded = 'true';
-        const swap = () => {
-          img.srcset = '';
-          img.src = gif;
-        };
-        const preloaded = new Image();
-        preloaded.onload = swap;
-        preloaded.onerror = swap;
-        preloaded.src = gif;
-      });
+  const HOBBY_URL = /https?:\/\/[^\s<]+/g;
+
+  function escapeHtml(value: string) {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function linkifyHtml(value: string) {
+    let html = '';
+    let last = 0;
+    for (const match of value.matchAll(HOBBY_URL)) {
+      const start = match.index ?? 0;
+      let url = match[0];
+      let trailing = '';
+      while (/[),.;]$/.test(url)) {
+        trailing = url.slice(-1) + trailing;
+        url = url.slice(0, -1);
+      }
+      const anchor = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="text-cyan-300 underline decoration-cyan-400/50 underline-offset-2 hover:text-cyan-200">${escapeHtml(url)}</a>`;
+      html += escapeHtml(value.slice(last, start)) + anchor + escapeHtml(trailing);
+      last = start + match[0].length;
+    }
+    return html + escapeHtml(value.slice(last));
+  }
+
+  function hobbyLinksReady() {
+    return document.getElementById('hobbies')?.dataset.linksReady === 'true';
+  }
+
+  function linkifyHobbyDescriptions() {
+    const hobbies = document.getElementById('hobbies');
+    if (!hobbies || hobbies.dataset.linksReady === 'true') return;
+    hobbies.dataset.linksReady = 'true';
+
+    const walker = document.createTreeWalker(hobbies, NodeFilter.SHOW_TEXT);
+    const nodes: Text[] = [];
+    let current = walker.nextNode();
+    while (current) {
+      if (/https?:\/\//.test(current.nodeValue || '')) nodes.push(current as Text);
+      current = walker.nextNode();
+    }
+
+    nodes.forEach((node) => {
+      if (node.parentElement?.closest('a')) return;
+      const holder = document.createElement('span');
+      holder.innerHTML = linkifyHtml(node.nodeValue || '');
+      node.parentNode?.replaceChild(holder, node);
+    });
+  }
+
+  function startDeferredGif(img: HTMLImageElement) {
+    const gif = img.dataset.deferredGif;
+    if (!gif || img.dataset.gifLoaded === 'true') return;
+    img.dataset.gifLoaded = 'true';
+    const swap = () => {
+      img.srcset = '';
+      img.src = gif;
+    };
+    const preloaded = new Image();
+    preloaded.onload = swap;
+    preloaded.onerror = swap;
+    preloaded.src = gif;
+  }
+
+  function loadDeferredGifBatch(insideHobbies: boolean) {
+    const images = [
+      ...document.querySelectorAll<HTMLImageElement>('img[data-deferred-gif]'),
+    ].filter((img) => !!img.closest('#hobbies') === insideHobbies);
+
+    images.forEach((img, index) => {
+      window.setTimeout(() => startDeferredGif(img), index * 700);
+    });
   }
 
   function armDeferredHobbyGifs() {
@@ -562,18 +671,28 @@ const hobbyData = await Promise.all(
     if (root.dataset.hobbyGifsArmed === 'true') return;
     root.dataset.hobbyGifsArmed = 'true';
 
-    const start = () => {
+    const startProjects = () => {
       if (window.scrollY <= 12) return;
-      loadDeferredHobbyGifs();
-      window.removeEventListener('scroll', start);
+      loadDeferredGifBatch(false);
+      window.removeEventListener('scroll', startProjects);
     };
 
-    if (window.scrollY > 12) {
-      loadDeferredHobbyGifs();
-      return;
-    }
+    if (window.scrollY > 12) loadDeferredGifBatch(false);
+    else window.addEventListener('scroll', startProjects, { passive: true });
 
-    window.addEventListener('scroll', start, { passive: true });
+    const hobbies = document.getElementById('hobbies');
+    if (!hobbies) return;
+
+    const hobbiesObserver = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        loadDeferredGifBatch(true);
+        linkifyHobbyDescriptions();
+        hobbiesObserver.disconnect();
+      },
+      { rootMargin: '600px 0px' }
+    );
+    hobbiesObserver.observe(hobbies);
   }
 
   document.addEventListener('DOMContentLoaded', setupHobbiesCarousel);
