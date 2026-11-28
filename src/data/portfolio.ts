@@ -693,7 +693,7 @@ export const heroData: HeroData = {
   name: 'Derek Scott',
   tagline: 'Developer Extraordinaire',
   intro:
-    "I'm a full-stack rock star. Ten-plus years of this, from U.S. Navy contract work to startups and e-commerce. When I'm not on a client job I make my own games and apps, and I vlog about tech and video games.",
+    "Thanks for checking out my portfolio! I'm a seasoned (10+ years) full-stack developer, with an emphasis on Frontend and Geolocation backend services. I've worked on projects from U.S. Navy contract work to startups and e-commerce. When I'm not on a client job I blog and run a YouTube channel where I share my knowledge and experiences with the world.",
   ctaWork: 'Explore Work',
   ctaContact: 'Initialize Contact',
 };
