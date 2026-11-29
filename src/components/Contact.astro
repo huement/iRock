@@ -233,6 +233,8 @@ import { keyTechnologies } from '../data/portfolio';
 </section>
 
 <script>
+  import { playUiSound } from '../utils/uiSounds';
+
   let techTimer = 0;
 
   // Assembled after load so the address is not in the first HTML.
@@ -368,6 +370,7 @@ import { keyTechnologies } from '../data/portfolio';
 
     tags.forEach((tag, tagIndex) => {
       tag.addEventListener('click', () => {
+        playUiSound('click');
         show(tagIndex, true);
         holdUntil = Date.now() + 5000;
         startCycle();

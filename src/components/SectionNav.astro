@@ -33,6 +33,14 @@ const sections = [
   </div>
 </header>
 
+<script>
+  import { playUiSound } from '../utils/uiSounds';
+
+  document.querySelectorAll('#site-header .section-nav-link').forEach((link) => {
+    link.addEventListener('click', () => playUiSound('whoosh'));
+  });
+</script>
+
 <script is:inline>
   (function () {
     const sections = ['work', 'timeline', 'hobbies', 'socialmedia', 'contact'];

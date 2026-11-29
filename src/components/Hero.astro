@@ -145,6 +145,11 @@ const scrollDownMarkup = scrollDownRaw.replace(/<\?xml[^?]*\?>/, '');
 </style>
 <script>
   import Rellax from 'rellax';
+  import { playUiSound } from '../utils/uiSounds';
+
+  document.querySelector('.hero-cta .cyber-btn')?.addEventListener('click', () => {
+    playUiSound('click');
+  });
 
   const SYMBOLS = '!§$%&/()=?_<>^°*#-:~0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 

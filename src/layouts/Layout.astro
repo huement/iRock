@@ -122,7 +122,10 @@ const schemaMarkup = {
 
     <script>
       import '@huement/cosmicwave';
+      import { preloadUiSounds } from '../utils/uiSounds';
       import { attachWaveBubbles } from '../utils/waveBubbles';
+
+      preloadUiSounds();
 
       const initBubbles = () => {
         // Wait brief tick for custom element SVG rendering

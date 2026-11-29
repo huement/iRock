@@ -436,6 +436,8 @@ const hobbyData = await Promise.all(
 </style>
 
 <script>
+  import { playUiSound } from '../utils/uiSounds';
+
   function setupHobbiesCarousel() {
     const track = document.getElementById('hobby-slide-track');
     const prevBtn = document.getElementById('hobby-prev-btn');
@@ -554,10 +556,18 @@ const hobbyData = await Promise.all(
       }
 
       modalElement.classList.remove('hidden');
+      playUiSound('ui');
     }
 
     function closeModal() {
-      if (!modalElement) return;
+      if (
+        !modalElement ||
+        modalElement.classList.contains('hidden') ||
+        modalElement.classList.contains('is-closing')
+      ) {
+        return;
+      }
+      playUiSound('whoosh');
       modalElement.classList.add('is-closing');
 
       // Stop video playback if active

@@ -1,7 +1,7 @@
 ---
 import { Image, getImage } from 'astro:assets';
 import { marked } from 'marked';
-import { projects } from '../data/portfolio';
+import { keyTechnologies, projects } from '../data/portfolio';
 import HexGridBackground from './HexGridBackground.astro';
 
 import shop3dImg from '../assets/imgs/shop3d.png';
@@ -177,7 +177,7 @@ const getColSpan = (index: number, gridClass?: string) => {
             the key software, products, and tools I've shipped over my career.
           </p>
           <p class="text-xs font-mono text-cyan-300/70 leading-relaxed">
-            Click any card to view the expanded details.
+            Click any card to view the expanded details, or a tag for that technology.
           </p>
         </div>
       </div>
@@ -251,14 +251,21 @@ const getColSpan = (index: number, gridClass?: string) => {
                   {proj.description}
                 </p>
 
-                <!-- Cyberpunk Tags -->
-                <div class="flex flex-wrap gap-1.5 mb-6">
-                  {proj.tags.map((tag) => (
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-mono font-semibold text-cyan-300 bg-cyan-950/60 border border-cyan-500/30 rounded uppercase tracking-wider">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
+                {proj.tags.length > 0 && (
+                  <div class="flex flex-wrap gap-1.5 mb-6">
+                    {proj.tags.map((tag) => (
+                      <button
+                        type="button"
+                        class="project-tech-tag inline-flex cursor-pointer items-center gap-1 rounded border border-cyan-500/30 bg-cyan-950/60 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-300 transition-colors hover:border-cyan-300 hover:text-white"
+                        data-tech={tag}
+                        aria-haspopup="dialog"
+                        aria-expanded="false"
+                      >
+                        {tag}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
                 <!-- CTA Link Button -->
                 {proj.ctaUrl && (
@@ -360,8 +367,51 @@ const getColSpan = (index: number, gridClass?: string) => {
   </div>
 </div>
 
+<script
+  type="application/json"
+  id="project-tag-tech"
+  set:html={JSON.stringify(
+    keyTechnologies.filter((tech) =>
+      projects.some((project) => project.tags.includes(tech.name))
+    )
+  ).replaceAll('<', '\\u003c')}
+></script>
+
+<div
+  id="tech-tag-popover"
+  role="dialog"
+  aria-modal="false"
+  aria-hidden="true"
+  aria-labelledby="tech-pop-name"
+  class="fixed z-[10050] hidden w-[min(20rem,calc(100vw-1rem))] rounded-lg border border-cyan-500/40 bg-slate-950 p-4 shadow-[0_0_30px_rgba(0,240,255,0.18)]"
+>
+  <div
+    id="tech-pop-icon"
+    class="mb-3 flex h-11 w-11 items-center justify-center rounded-md border border-slate-800 bg-slate-900/80"
+    aria-hidden="true"
+  >
+  </div>
+  <h3
+    id="tech-pop-name"
+    class="font-saira text-xl font-bold tracking-wide text-white"
+  >
+  </h3>
+  <p id="tech-pop-desc" class="mt-2 text-sm leading-relaxed text-slate-300"></p>
+  <div class="mt-4 flex items-center gap-2">
+    <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500">
+      Years experience
+    </span>
+    <span
+      id="tech-pop-years"
+      class="inline-flex items-center rounded-full border border-cyan-400/40 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-xs font-bold text-cyan-300"
+    >
+    </span>
+  </div>
+</div>
+
 <script>
   import { Modal } from 'flowbite';
+  import { playUiSound } from '../utils/uiSounds';
 
   // 1. Intersection Observer for Scroll Animations
   const observerOptions = {
@@ -431,14 +481,23 @@ const getColSpan = (index: number, gridClass?: string) => {
       }
       if (modalDetails) modalDetails.innerHTML = details;
 
+      closeTechPopover();
+
       // Populate Tags
       if (modalTags) {
-        modalTags.innerHTML = tags
-          .map(
-            (tag: string) =>
-              `<span class="inline-flex items-center gap-1 px-3 py-1 text-xs font-mono font-bold text-cyan-300 bg-cyan-950/80 border border-cyan-500/40 rounded-md uppercase tracking-wider">${tag}</span>`
-          )
-          .join('');
+        modalTags.replaceChildren(
+          ...tags.map((tag: string) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className =
+              'project-tech-tag inline-flex cursor-pointer items-center gap-1 rounded-md border border-cyan-500/40 bg-cyan-950/80 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-cyan-300 transition-colors hover:border-cyan-300 hover:text-white';
+            button.dataset.tech = tag;
+            button.textContent = tag;
+            button.setAttribute('aria-haspopup', 'dialog');
+            button.setAttribute('aria-expanded', 'false');
+            return button;
+          })
+        );
       }
 
       // Populate CTA Button
@@ -454,13 +513,24 @@ const getColSpan = (index: number, gridClass?: string) => {
       }
 
       // Show Modal via Flowbite JS API
-      if (modal) modal.show();
+      if (modal) {
+        modal.show();
+        playUiSound('ui');
+      }
     });
   });
 
   // Smooth Animated Close Function
   const closeModalWithAnimation = () => {
     if (!modalElement || !modal) return;
+    if (
+      modalElement.classList.contains('hidden') ||
+      modalElement.classList.contains('is-closing')
+    ) {
+      return;
+    }
+    playUiSound('whoosh');
+    closeTechPopover();
     modalElement.classList.add('is-closing');
     const video = modalMedia?.querySelector('video');
     if (video) video.pause();
@@ -486,4 +556,167 @@ const getColSpan = (index: number, gridClass?: string) => {
       closeModalWithAnimation();
     }
   });
+
+  interface TagTech {
+    name: string;
+    description: string;
+    icon?: string;
+    iconPath?: string;
+    color: string;
+    years: number;
+  }
+
+  const techByName = new Map<string, TagTech>(
+    (
+      JSON.parse(
+        document.getElementById('project-tag-tech')?.textContent || '[]'
+      ) as TagTech[]
+    ).map((tech) => [tech.name, tech])
+  );
+
+  const techPopover = document.getElementById('tech-tag-popover');
+  const techPopIcon = document.getElementById('tech-pop-icon');
+  const techPopName = document.getElementById('tech-pop-name');
+  const techPopDesc = document.getElementById('tech-pop-desc');
+  const techPopYears = document.getElementById('tech-pop-years');
+  let openTechTag: HTMLButtonElement | null = null;
+  let ignoreScrollUntil = 0;
+
+  function setTechTagOpen(button: HTMLButtonElement | null, open: boolean) {
+    if (!button) return;
+    button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    button.classList.toggle('border-cyan-300', open);
+    button.classList.toggle('bg-cyan-400/15', open);
+    button.classList.toggle('text-white', open);
+  }
+
+  function closeTechPopover() {
+    techPopover?.classList.add('hidden');
+    techPopover?.setAttribute('aria-hidden', 'true');
+    setTechTagOpen(openTechTag, false);
+    openTechTag = null;
+  }
+
+  function paintTechIcon(tech: TagTech) {
+    if (!techPopIcon) return;
+    techPopIcon.replaceChildren();
+    if (tech.iconPath) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('class', 'h-7 w-7');
+      svg.setAttribute('fill', tech.color);
+      const path = document.createElementNS(
+        'http://www.w3.org/2000/svg',
+        'path'
+      );
+      path.setAttribute('d', tech.iconPath);
+      svg.append(path);
+      techPopIcon.append(svg);
+      return;
+    }
+    const icon = document.createElement('i');
+    icon.className = `bx text-3xl leading-none ${tech.icon ?? ''}`;
+    icon.style.color = tech.color;
+    techPopIcon.append(icon);
+  }
+
+  function placeTechPopover(anchor: HTMLElement) {
+    if (!techPopover) return;
+    const margin = 8;
+    const modalPanel = anchor.closest<HTMLElement>(
+      '#project-detail-modal .rounded-2xl'
+    );
+    const bounds = modalPanel?.getBoundingClientRect();
+    const rect = anchor.getBoundingClientRect();
+
+    techPopover.style.maxHeight = '';
+    techPopover.style.overflowY = '';
+    if (bounds) {
+      const available = rect.top - bounds.top - margin * 2;
+      techPopover.style.maxHeight = `${Math.max(available, 0)}px`;
+      techPopover.style.overflowY = 'auto';
+    }
+
+    const width = techPopover.offsetWidth;
+    const height = techPopover.offsetHeight;
+    const limitLeft = bounds?.left ?? 0;
+    const limitRight = bounds?.right ?? window.innerWidth;
+    const limitTop = bounds?.top ?? 0;
+
+    let left = rect.left;
+    if (left + width > limitRight - margin) {
+      left = limitRight - width - margin;
+    }
+    if (left < limitLeft + margin) left = limitLeft + margin;
+
+    let top = bounds ? rect.top - height - margin : rect.bottom + margin;
+    if (!bounds && top + height > window.innerHeight - margin) {
+      top = rect.top - height - margin;
+    }
+    if (top < limitTop + margin) top = limitTop + margin;
+
+    techPopover.style.left = `${left}px`;
+    techPopover.style.top = `${top}px`;
+  }
+
+  function openTechPopover(anchor: HTMLButtonElement) {
+    const tech = techByName.get(anchor.dataset.tech || '');
+    if (!tech || !techPopover || !techPopName || !techPopDesc || !techPopYears) {
+      return;
+    }
+    if (openTechTag === anchor) {
+      closeTechPopover();
+      return;
+    }
+    setTechTagOpen(openTechTag, false);
+    openTechTag = anchor;
+    setTechTagOpen(anchor, true);
+    paintTechIcon(tech);
+    techPopName.textContent = tech.name;
+    techPopDesc.textContent = tech.description;
+    techPopYears.textContent = `${tech.years} yrs`;
+    techPopover.classList.remove('hidden');
+    techPopover.setAttribute('aria-hidden', 'false');
+    placeTechPopover(anchor);
+    ignoreScrollUntil = performance.now() + 150;
+    playUiSound('click');
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const tag = target.closest<HTMLButtonElement>('.project-tech-tag');
+    if (tag) {
+      event.preventDefault();
+      openTechPopover(tag);
+      return;
+    }
+    if (techPopover && !techPopover.contains(target)) closeTechPopover();
+  });
+
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== 'Escape') return;
+      if (!techPopover || techPopover.classList.contains('hidden')) return;
+      event.stopPropagation();
+      closeTechPopover();
+    },
+    true
+  );
+
+  window.addEventListener('resize', () => {
+    if (openTechTag) placeTechPopover(openTechTag);
+  });
+  window.addEventListener(
+    'scroll',
+    (event) => {
+      if (!openTechTag || performance.now() < ignoreScrollUntil) return;
+      if (event.target instanceof Node && techPopover?.contains(event.target)) {
+        return;
+      }
+      closeTechPopover();
+    },
+    true
+  );
 </script>
