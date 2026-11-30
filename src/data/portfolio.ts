@@ -125,7 +125,7 @@ A sensory game for babies and toddlers. Tap a shape, get a sound and a little an
     `,
     imageKey: 'luma.jpg',
     loadedGifKey: 'luma.gif',
-    lightboxImageKey: 'luma.png',
+    videoKey: 'luma_luma.mp4',
     tags: ['Android', 'Go'],
     gridClass: 'col-span-1 md:col-span-1 lg:col-span-4',
     ctaUrl:
