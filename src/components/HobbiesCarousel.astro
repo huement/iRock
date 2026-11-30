@@ -108,8 +108,39 @@ const hobbyData = await Promise.all(
         </svg>
       </div>
 
+      <svg width="0" height="0" aria-hidden="true" style="position: fixed;">
+        <filter id="smoo" color-interpolation-filters="sRGB">
+          <feGaussianBlur stdDeviation="1.5"></feGaussianBlur>
+          <feComponentTransfer>
+            <feFuncA type="table" tableValues="-1.5 2.5"></feFuncA>
+          </feComponentTransfer>
+        </filter>
+        <filter
+          id="split"
+          color-interpolation-filters="sRGB"
+          primitiveUnits="objectBoundingBox"
+        >
+          <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 1 0 -1"></feColorMatrix>
+          <feOffset dx="-0.025" result="one"></feOffset>
+          <feColorMatrix
+            in="SourceGraphic"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1 -1 1 0 0"
+          ></feColorMatrix>
+          <feOffset dx="0.025"></feOffset>
+          <feBlend in="one" result="out"></feBlend>
+          <feColorMatrix
+            in="SourceGraphic"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1 1 1 0 -1"
+          ></feColorMatrix>
+          <feBlend in="out" result="txt"></feBlend>
+          <feFlood flood-color="#ffffff"></feFlood>
+          <feComposite in2="txt" operator="in"></feComposite>
+        </filter>
+      </svg>
+
       <h2 class="relative z-10 text-4xl sm:text-6xl md:text-7xl font-black font-saira uppercase tracking-tight text-white">
-        HOBBY <span class="hobby-projects-title inline-block">PROJECTS</span>
+        <span class="hobby-cool-title">HOBBY</span>{' '}
+        <span class="hobby-projects-title inline-block">PROJECTS</span>
       </h2>
     </div>
 
@@ -621,7 +652,8 @@ const hobbyData = await Promise.all(
         url = url.slice(0, -1);
       }
       const anchor = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="text-cyan-300 underline decoration-cyan-400/50 underline-offset-2 hover:text-cyan-200">${escapeHtml(url)}</a>`;
-      html += escapeHtml(value.slice(last, start)) + anchor + escapeHtml(trailing);
+      html +=
+        escapeHtml(value.slice(last, start)) + anchor + escapeHtml(trailing);
       last = start + match[0].length;
     }
     return html + escapeHtml(value.slice(last));
@@ -640,7 +672,8 @@ const hobbyData = await Promise.all(
     const nodes: Text[] = [];
     let current = walker.nextNode();
     while (current) {
-      if (/https?:\/\//.test(current.nodeValue || '')) nodes.push(current as Text);
+      if (/https?:\/\//.test(current.nodeValue || ''))
+        nodes.push(current as Text);
       current = walker.nextNode();
     }
 

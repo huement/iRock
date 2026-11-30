@@ -80,7 +80,7 @@ import { keyTechnologies } from '../data/portfolio';
           showSysTags={false}
         >
           <div class="text-center mb-6">
-            <h3 class="text-2xl font-bold font-saira uppercase tracking-wider text-white mt-1">
+            <h3 class="text-2xl font-bold font-mono uppercase tracking-wider text-white mt-1">
               Contact Options
             </h3>
           </div>
@@ -176,46 +176,46 @@ import { keyTechnologies } from '../data/portfolio';
 
         <div
           id="tech-detail"
-          class="tech-detail-grid min-h-[15.5rem] rounded-lg border border-slate-800 bg-slate-950 lg:col-span-2"
+          class="tech-detail-grid min-h-[15.5rem] lg:col-span-2"
         >
           {keyTechnologies.map((tech, index) => (
             <article
               class:list={[
-                'tech-detail-card flex h-full flex-col p-4',
+                'tech-detail-card stat-card h-full',
                 index !== 0 && 'pointer-events-none opacity-0',
               ]}
               aria-hidden={index === 0 ? 'false' : 'true'}
               inert={index !== 0}
             >
-              <div
-                class="mb-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-slate-800 bg-slate-900/80"
-                aria-hidden="true"
-              >
-                {tech.iconPath ? (
-                  <svg viewBox="0 0 24 24" class="h-7 w-7" fill={tech.color}>
-                    <path d={tech.iconPath} />
-                  </svg>
-                ) : (
-                  <i
-                    class:list={['bx text-3xl leading-none', tech.icon]}
-                    style={`color: ${tech.color}`}
-                  />
-                )}
+              <div class="stat-headline">
+                <div class="stat-brand">
+                  <div class="stat-icon" aria-hidden="true">
+                    {tech.iconPath ? (
+                      <svg
+                        viewBox="0 0 24 24"
+                        class="h-7 w-7"
+                        fill={tech.color}
+                      >
+                        <path d={tech.iconPath} />
+                      </svg>
+                    ) : (
+                      <i
+                        class:list={['bx text-3xl leading-none', tech.icon]}
+                        style={`color: ${tech.color}`}
+                      />
+                    )}
+                  </div>
+                  <h3 class="stat-name">{tech.name}</h3>
+                </div>
+                <div class="stat-figure">
+                  <div class="stat-number">
+                    {String(tech.years).padStart(2, '0')}
+                  </div>
+                  <div class="stat-label">Years</div>
+                </div>
               </div>
-              <h3 class="font-saira text-xl font-bold tracking-wide text-white">
-                {tech.name}
-              </h3>
-              <p class="mt-2 text-sm leading-relaxed text-slate-300">
-                {tech.description}
-              </p>
-              <div class="mt-auto flex items-center gap-2 pt-4">
-                <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                  Years experience
-                </span>
-                <span class="inline-flex items-center rounded-full border border-cyan-400/40 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-xs font-bold text-cyan-300">
-                  {tech.years} yrs
-                </span>
-              </div>
+              <p class="stat-copy">{tech.description}</p>
+              <div class="stat-glow"></div>
             </article>
           ))}
         </div>
@@ -239,7 +239,10 @@ import { keyTechnologies } from '../data/portfolio';
 
   // Assembled after load so the address is not in the first HTML.
   function mailAddress() {
-    const codes = [97, 100, 109, 105, 110, 64, 104, 117, 101, 109, 101, 110, 116, 46, 99, 111, 109];
+    const codes = [
+      97, 100, 109, 105, 110, 64, 104, 117, 101, 109, 101, 110, 116, 46, 99,
+      111, 109,
+    ];
     return String.fromCharCode(...codes);
   }
 

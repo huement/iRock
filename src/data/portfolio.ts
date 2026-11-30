@@ -100,7 +100,7 @@ My tech blog. **Statamic** on top, **Laravel Livewire** under it.
     imageKey: 'huement-blog-recording.jpg',
     loadedGifKey: 'huement-blog-recording.gif',
     videoKey: 'huement-blog-recording.mp4',
-    tags: ['Laravel', 'PHP'],
+    tags: ['Laravel', 'PHP', 'TypeScript', 'PostgreSQL', 'Tailwind'],
     gridClass: 'col-span-1 md:col-span-1 lg:col-span-6',
     cardClass: 'card card-featured',
     ctaUrl: 'https://huement.com/blog',
@@ -126,7 +126,7 @@ A sensory game for babies and toddlers. Tap a shape, get a sound and a little an
     imageKey: 'luma.jpg',
     loadedGifKey: 'luma.gif',
     lightboxImageKey: 'luma.png',
-    tags: ['Android'],
+    tags: ['Android', 'Go'],
     gridClass: 'col-span-1 md:col-span-1 lg:col-span-4',
     ctaUrl:
       'https://play.google.com/store/apps/details?id=com.huement.lumashapes&hl=en_US',
@@ -151,7 +151,7 @@ A free Chrome extension that looks for affiliate-marketing fraud and bad cookies
     imageKey: 'cookie-sq.jpg',
     loadedGifKey: 'cookie-sq.gif',
     lightboxImageKey: 'cookie.png',
-    tags: ['React.js'],
+    tags: ['React.js', 'TypeScript', 'SQLite', 'Browsers'],
     gridClass: 'col-span-1 md:col-span-1 lg:col-span-4',
     cardClass: 'card',
     ctaUrl: 'https://github.com/huement/cookie_sleuth',
@@ -175,7 +175,7 @@ Draws the wave graphics as SVG, in the browser. No image files.
     `,
     imageKey: 'cosmic-sq.png',
     lightboxImageKey: 'cosmic.png',
-    tags: ['JavaScript'],
+    tags: ['JavaScript', 'Browsers', 'TypeScript'],
     gridClass: 'col-span-1 md:col-span-1 lg:col-span-4',
     cardClass: 'card',
     ctaUrl: 'https://huement.github.io/CosmicWave/',
@@ -201,7 +201,7 @@ My YouTube channel. Tech and coding videos. I animate them, and a good bit of th
     loadedGifKey: 'bare-thumb.gif',
     lightboxImageKey: 'bare-600.gif',
     videoKey: 'bones-intro.mp4',
-    tags: [],
+    tags: ['YouTube', 'React.js', 'Typescript', 'Browsers', 'Claude'],
     gridClass: 'col-span-1 md:col-span-1 lg:col-span-7',
     cardClass: 'card card-highlight',
     ctaUrl: 'https://youtube.com/@barebonescode',
@@ -225,7 +225,15 @@ A trend viewer. We call the idea **Narrative Arbitrage**. It reads several model
 * Tailwind v4, React 18, TypeScript, Volt, and OpenAPI.
     `,
     imageKey: 'trendforge.png',
-    tags: ['Hugging Face', 'PostgreSQL', 'Laravel', 'Tailwind'],
+    tags: [
+      'Hugging Face',
+      'PostgreSQL',
+      'Laravel',
+      'Tailwind',
+      'React.js',
+      'TypeScript',
+      'AWS',
+    ],
     gridClass: 'col-span-1 md:col-span-1 lg:col-span-5',
     cardClass: 'card',
     ctaUrl: 'https://trendforge.huement.com',
@@ -248,7 +256,7 @@ Drone flight planning. People draw a plan on the web or in the Android app, then
 * Vue, TypeScript, Node, and GraphQL.
     `,
     imageKey: 'flightplan.png',
-    tags: ['Vue.js', 'TypeScript', 'GraphQL', 'Node.js', 'Android'],
+    tags: ['Vue.js', 'TypeScript', 'GraphQL', 'Node.js', 'Android', 'AWS'],
     gridClass: 'col-span-1 md:col-span-1 lg:col-span-4',
     cardClass: 'card',
     thumbWidth: 700,
@@ -268,7 +276,7 @@ Maps for low-altitude drone authorization (LAANC). The shapes come out of PostGI
 * PHP on the back end for the compliance checks.
     `,
     imageKey: 'laanc.png',
-    tags: ['PostGIS', 'PHP', 'SQL'],
+    tags: ['PostGIS', 'Python', 'SQL', 'AWS', 'TypeScript'],
     gridClass: 'col-span-1 md:col-span-1 lg:col-span-4',
     cardClass: 'card card-laanc',
   },
@@ -288,7 +296,7 @@ A storefront that reads Shopify through the Storefront GraphQL API and renders i
     `,
     imageKey: 'shopify.png',
     lightboxImageKey: 'shopify-2.png',
-    tags: ['React.js', 'Next.js', 'GraphQL'],
+    tags: ['React.js', 'Next.js', 'GraphQL', 'Browsers'],
     gridClass: 'col-span-1 md:col-span-1 lg:col-span-4',
     cardClass: 'card',
     ctaUrl: 'https://github.com/huement/shopify-react-demo',
@@ -308,8 +316,8 @@ Where a drone job gets filed under a real place: the site, the flights, the phot
 * A history of what changed, for the client and for compliance.
     `,
     imageKey: 'sites.png',
-    tags: ['Vue.js', 'TypeScript', 'GraphQL', 'Node.js'],
-    gridClass: 'col-span-1 md:col-span-1 lg:col-span-3',
+    tags: ['Vue.js', 'TypeScript', 'GraphQL', 'Node.js', 'AWS'],
+    gridClass: 'col-span-1 md:col-span-1 lg:col-span-4',
     cardClass: 'card',
     thumbWidth: 700,
     thumbHeight: 400,
@@ -328,26 +336,8 @@ Gets aerial photos off the controller and keeps the location data with them.
 * A Vue viewer for zooming in and tagging a photo on the map.
     `,
     imageKey: 'image.png',
-    tags: ['Vue.js', 'TypeScript', 'Android', 'GraphQL'],
-    gridClass: 'col-span-1 md:col-span-1 lg:col-span-3',
-    cardClass: 'card',
-  },
-  {
-    id: 'printed',
-    title: 'Printed Paper Maps',
-    description: 'Large-format printed maps with customer data.',
-    lightboxDetails: `
-# Printed Paper Maps
-
-Turns the map data into files you can send to a large-format plotter.
-
-* Vector output, so it stays sharp when it's printed big.
-* Customer boundaries and their own data go on top of the base map.
-* PostGIS, PHP, and HTML canvas.
-    `,
-    imageKey: 'printed.png',
-    tags: ['PostGIS', 'PHP', 'SQL', 'HTML'],
-    gridClass: 'col-span-1 md:col-span-1 lg:col-span-3',
+    tags: ['Vue.js', 'TypeScript', 'Android', 'GraphQL', 'AWS'],
+    gridClass: 'col-span-1 md:col-span-1 lg:col-span-4',
     cardClass: 'card',
   },
   {
@@ -364,8 +354,8 @@ Hybrid phone apps for a B2B tool. This was early React.
 * Tools for Google reviews, customer feedback, and tracking service jobs.
     `,
     imageKey: 'freshlime1.png',
-    tags: ['React.js', 'Python', 'Django', 'AngularJS'],
-    gridClass: 'col-span-1 md:col-span-1 lg:col-span-3',
+    tags: ['React.js', 'Python', 'Django', 'AngularJS', 'AWS'],
+    gridClass: 'col-span-1 md:col-span-1 lg:col-span-4',
     cardClass: 'card',
   },
 ];
@@ -744,12 +734,12 @@ export const keyTechnologies: KeyTechnology[] = [
     years: 7,
   },
   {
-    name: 'Symfony',
+    name: 'AWS',
     description:
-      'Component-level PHP for when a project needs HTTP and structure without standing up a full Laravel application.',
-    iconPath: techIconPaths.symfony,
-    color: '#E8E8E8',
-    years: 4,
+      'Cloud hosting and storage on product and client work. FreshLime’s APIs ran there, and S3 shows up again in tools like Count-S3.',
+    icon: 'bxl-aws',
+    color: '#FF9900',
+    years: 6,
   },
   {
     name: 'SCSS',
@@ -776,11 +766,11 @@ export const keyTechnologies: KeyTechnology[] = [
     years: 4,
   },
   {
-    name: 'HTML',
+    name: 'Browsers',
     description:
-      'Semantic markup under marketing sites, dashboards, and the drone-planning UI. Accessibility starts in the document.',
-    icon: 'bxl-html5',
-    color: '#E34F26',
+      'Where the interfaces actually run. I develop in Chrome and check Firefox, Safari, and Edge so layout and behavior hold up outside one engine.',
+    icon: 'bxl-chrome',
+    color: '#4285F4',
     years: 10,
   },
   {

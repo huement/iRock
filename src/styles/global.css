@@ -473,19 +473,6 @@ body.is-scrolling::after {
   font-weight: 700;
 }
 
-.hobby-projects-title {
-  background: linear-gradient(
-    90deg,
-    var(--cyberYellow),
-    var(--cyberRed),
-    var(--cyberYellow)
-  );
-  background-size: 300% 100%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: text-flow 6s linear infinite;
-}
-
 .bg-main-gradient {
   background: var(--main-gradient);
   background-size: 300% 100%;
@@ -607,7 +594,12 @@ body.is-scrolling::after {
 
 .tech-detail-card {
   grid-area: 1 / 1;
-  transition: opacity 260ms ease;
+  transition:
+    opacity 260ms ease,
+    border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    background 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -962,8 +954,7 @@ body.is-scrolling::after {
   }
 
   /* Ensure cool-title gradient text renders on static elements */
-  .cool-title,
-  .hobby-projects-title {
+  .cool-title {
     display: inline-block !important;
     -webkit-background-clip: text !important;
     -webkit-text-fill-color: transparent !important;
@@ -990,7 +981,7 @@ body.is-scrolling::after {
    The heading sits on the blob's two-thirds line: two thirds above, one third below.
    Top padding tracks the blob so the shape stays inside this section, under the timeline. */
 #hobbies {
-  padding-top: calc(min(26rem, 72vw) * 0.72 + 2.5rem);
+  padding-top: calc(min(18rem, 60vw) * 0.72 + 2.5rem);
 }
 
 .blob {
@@ -999,7 +990,7 @@ body.is-scrolling::after {
   top: 70%;
   z-index: 0;
   width: min(26rem, 72vw);
-  transform: translate(-65%, -56.67%);
+  transform: translate(-20%, -50%);
   pointer-events: none;
 }
 
@@ -1041,4 +1032,62 @@ body.is-scrolling::after {
     animation: none;
     fill: var(--cyberCyan);
   }
+}
+
+.hobby-cool-title {
+  background: linear-gradient(
+    90deg,
+    var(--cyberYellow),
+    var(--cyberRed),
+    var(--cyberYellow)
+  );
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: text-flow 6s linear infinite;
+}
+
+.hobby-projects-title {
+  --a: 70deg;
+  --b: from calc(-90deg - .5 * var(--a));
+  --s: .08em;
+  --l: var(--a), #0000 0%;
+  --u: max(4px, .03125em);
+  --cb: #00f;
+  --cr: #f00;
+  --cg: #0f0;
+  --x: calc(100% - var(--s));
+
+  position: relative;
+  display: inline-block;
+  padding: var(--s);
+  padding-left: 0;
+  
+  /* Overrides Tailwind's text-white so the gradient shows */
+  color: transparent;
+  
+  background: 
+    repeating-linear-gradient(-45deg, 
+      var(--cb) 0 calc(var(--u) / 1.414), 
+      #0000 0 calc(var(--u) * 1.414)), 
+    conic-gradient(var(--b), #000 var(--l)), 
+    conic-gradient(var(--b) at var(--x), var(--cb) var(--l)) 
+    #000;
+  -webkit-background-clip: text;
+  background-clip: text;
+
+  isolation: isolate;
+  filter: url(#split) url(#smoo) drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+.hobby-projects-title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:  
+    conic-gradient(var(--b), var(--cr) var(--l)), 
+    conic-gradient(var(--b) at var(--x), var(--cg) var(--l)) 
+    #000;
+  pointer-events: none;
+  mix-blend-mode: screen;
 }
