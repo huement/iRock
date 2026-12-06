@@ -366,6 +366,10 @@ Hybrid phone apps for a B2B tool. This was early React.
 export interface TimelineItem {
   filename: string;
   language: string;
+  era: string;
+  company: string;
+  role: string;
+  badge: string;
   code: string;
 }
 
@@ -373,6 +377,10 @@ export const timeline: TimelineItem[] = [
   {
     filename: 'JewelML.py',
     language: 'python',
+    era: '2026 – PRESENT',
+    company: 'Jewel ML',
+    role: 'ML Contractor',
+    badge: 'AI / 3D',
     code: `class JewelML(Contractor):
     duration = "2026 - PRESENT"
     stack = ["Python", "PyTorch", "TensorFlow", "Hunyuan3D"]
@@ -393,6 +401,10 @@ export const timeline: TimelineItem[] = [
   {
     filename: 'Botlink.ts',
     language: 'javascript',
+    era: '2021 – 2025',
+    company: 'Botlink',
+    role: 'Senior Full-Stack',
+    badge: 'DRONES / NAVY',
     code: `class Botlink extends Developer {
   duration = "2021 - 2025";
   stack = ["Vue.js", "GraphQL", "Node.js", "TS"];
@@ -415,6 +427,10 @@ export const timeline: TimelineItem[] = [
   {
     filename: 'Myriad.php',
     language: 'php',
+    era: '2016 – 2020',
+    company: 'Myriad Mobile',
+    role: 'Full-Stack Agency',
+    badge: 'WEB / AGTECH',
     code: `namespace Experience;
 
 class MyriadMobile extends Agency {
@@ -437,6 +453,10 @@ class MyriadMobile extends Agency {
   {
     filename: 'RealTruck.sql',
     language: 'sql',
+    era: '2014 – 2016',
+    company: 'RealTruck',
+    role: 'UI & Modernization',
+    badge: 'E-COMMERCE',
     code: `/* High-Volume E-Commerce Platform · Legacy Modernization & Mobile Overhaul */
 WITH ModernizationMetrics AS (
     SELECT
@@ -461,6 +481,10 @@ WHERE s.hourly_revenue > 5000 AND s.annual_revenue > 10000000;`,
   {
     filename: 'FreshLime.py',
     language: 'python',
+    era: '2013 – 2015',
+    company: 'FreshLime',
+    role: 'Solo Frontend',
+    badge: 'EARLY REACT',
     code: `class FreshLime(Startup):
     duration = "2013 - 2015"
     stack = ["Python", "Django", "React.js", "AngularJS"]
@@ -480,6 +504,10 @@ WHERE s.hourly_revenue > 5000 AND s.annual_revenue > 10000000;`,
   {
     filename: 'UND.edu.txt',
     language: 'markdown',
+    era: '2015',
+    company: 'Univ. of North Dakota',
+    role: 'B.S. Stats · B.A. Econ',
+    badge: 'DEGREES',
     code: `# A Journey Begins · 2015
 ## University of North Dakota
 

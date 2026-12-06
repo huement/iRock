@@ -120,54 +120,145 @@ const validProjects = projectData.filter(
   (p): p is NonNullable<typeof p> => p != null
 );
 
-// Map legacy gridClass names or apply a repeating 12-column layout pattern
-const getColSpan = (index: number, gridClass?: string) => {
-  if (gridClass?.includes('w6') || gridClass?.includes('w4-double'))
-    return 'lg:col-span-8';
-  if (gridClass?.includes('w2') || gridClass?.includes('w1'))
-    return 'lg:col-span-4';
+// Build normalized Tech Radar filter list sorted by frequency across projects
+const canonicalTagDisplay = new Map<string, string>();
+const tagCounts = new Map<string, number>();
 
-  // Fallback pattern cycle: [8, 4] -> [4, 8] -> [4, 4, 4] -> [3, 3, 3, 3]
-  const pattern = [
-    'lg:col-span-8', // Row 1 (8 + 4 = 12)
-    'lg:col-span-4',
-    'lg:col-span-4', // Row 2 (4 + 8 = 12)
-    'lg:col-span-8',
-    'lg:col-span-4', // Row 3 (4 + 4 + 4 = 12)
-    'lg:col-span-4',
-    'lg:col-span-4',
-  ];
+validProjects.forEach((proj) => {
+  const seen = new Set<string>();
+  proj.tags.forEach((rawTag) => {
+    const key = rawTag.trim().toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    if (!canonicalTagDisplay.has(key) || rawTag === 'TypeScript') {
+      canonicalTagDisplay.set(
+        key,
+        rawTag === 'Typescript' ? 'TypeScript' : rawTag
+      );
+    }
+    tagCounts.set(key, (tagCounts.get(key) || 0) + 1);
+  });
+});
 
-  return pattern[index % pattern.length];
-};
+const radarFilters = Array.from(tagCounts.entries())
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .slice(0, 10)
+  .map(([key, count]) => ({
+    key,
+    label: canonicalTagDisplay.get(key) || key,
+    count,
+  }));
+
+// Precompute exact 12-column row coordinates so each card docks from its true spatial side
+let colCursor = 0;
+const cardLayoutMeta = validProjects.map((proj) => {
+  const match = proj.gridClass.match(/lg:col-span-(\d+)/);
+  const span = match ? parseInt(match[1], 10) : 4;
+  if (colCursor + span > 12) colCursor = 0;
+  const startCol = colCursor;
+  colCursor = (colCursor + span) % 12;
+
+  const centerCol = startCol + span / 2;
+  const revealDir =
+    centerCol < 5 ? 'dock-left' : centerCol > 7 ? 'dock-right' : 'dock-center';
+
+  const isFeatured = proj.cardClass.includes('card-featured');
+  const isHighlight = proj.cardClass.includes('card-highlight');
+  const isLaanc = proj.cardClass.includes('card-laanc');
+
+  const tier = isFeatured
+    ? 'featured'
+    : isHighlight
+      ? 'highlight'
+      : isLaanc
+        ? 'laanc'
+        : 'standard';
+
+  const statusLabel = isFeatured
+    ? 'PRJ ★ DEPLOYED'
+    : isHighlight
+      ? 'ON_AIR ♦︎ BROADCAST'
+      : isLaanc
+        ? 'GEO ♥︎ POSTGIS'
+        : proj.videoUrl
+          ? 'HOLO ♣︎ READY'
+          : 'SYS ✓ VERIFIED';
+
+  return { span, revealDir, tier, statusLabel };
+});
 ---
 
-<section
-  id="work"
-  class="relative z-10 bg-slate-950/70 backdrop-blur-sm py-8 lg:py-16 overflow-hidden"
->
+<section id="work" class="relative py-8 lg:py-16 overflow-x-clip">
+  <!-- Semi-transparent dark backdrop below planetary canvas (z-0) so pixel sun stays razor-sharp -->
+  <div
+    class="absolute inset-0 bg-slate-950/60 pointer-events-none z-0"
+    aria-hidden="true"
+  ></div>
+
   <!-- Dynamic Hexagonal HUD Canvas Background -->
   <HexGridBackground />
 
-  <!-- Main Grid Content -->
-  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+  <!-- Main Grid Content (z-10 floats cleanly above z-5 planetary system) -->
+  <div class="relative z-10 max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
     <!-- Section Header -->
-    <div class="relative overflow-hidden mb-16">
+    <div id="project-launches-header" class="relative mb-12 sm:mb-14">
       <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-        <!-- Typography Title -->
-        <div class="select-none">
-          <h1 class="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black font-saira tracking-tighter uppercase leading-none bg-gradient-to-b from-cyan-200 via-sky-300 to-blue-400 bg-clip-text text-transparent">
-            SHIPPED
-          </h1>
-          <h1 class="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-black font-saira tracking-tighter uppercase leading-none bg-gradient-to-b from-blue-300 via-sky-400 to-blue-500 bg-clip-text text-transparent -mt-2 sm:-mt-4">
-            PROJECTS
-          </h1>
+        <!-- Giant Split-Character Scroll Headline: PROJECT LAUNCHES -->
+        <div class="select-none" data-parallax="-20">
+          <div class="flex items-center gap-2 mb-3 font-mono text-xs tracking-[0.25em] text-cyan-400/90 uppercase">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+            <span>PRODUCTION_LEVEL</span>
+          </div>
+
+          <h2
+            id="project-launches-title"
+            aria-label="Project Launches"
+            class="launch-title font-black font-saira uppercase tracking-tighter leading-[0.88]"
+          >
+            <span class="sr-only">Project Launches</span>
+            <span
+              class="launch-word"
+              style="--line-delay: 0ms;"
+              aria-hidden="true"
+            >
+              <span class="launch-word__wipe"></span>
+              {'PROJECT'.split('').map((ch, idx) => (
+                <span
+                  class="launch-char launch-char--top"
+                  data-char={ch}
+                  style={`--char-i: ${idx};`}
+                >
+                  {ch}
+                </span>
+              ))}
+            </span>
+            <span
+              class="launch-word -mt-1 sm:-mt-3"
+              style="--line-delay: 150ms;"
+              aria-hidden="true"
+            >
+              <span class="launch-word__wipe launch-word__wipe--alt"></span>
+              {'LAUNCHES'.split('').map((ch, idx) => (
+                <span
+                  class="launch-char launch-char--bottom"
+                  data-char={ch}
+                  style={`--char-i: ${idx};`}
+                >
+                  {ch}
+                </span>
+              ))}
+            </span>
+          </h2>
         </div>
 
         <!-- HUD Info Box -->
-        <div class="relative max-w-lg w-full bg-slate-900/80 backdrop-blur-md border border-cyan-500/30 rounded-xl p-6 shadow-2xl shadow-cyan-500/10">
+        <div
+          class="reveal-on-scroll relative max-w-lg w-full bg-slate-900/85 backdrop-blur-md border border-cyan-500/35 rounded-xl p-6 shadow-2xl shadow-cyan-500/10"
+          data-reveal="dock-right"
+          data-parallax="16"
+        >
           <div class="absolute -top-5 right-6 w-12 h-12 rounded-full bg-slate-950 border border-cyan-400/50 flex items-center justify-center text-cyberYellow text-2xl shadow-[0_0_15px_rgba(0,240,255,0.3)]">
-            <i class="bx bxs-cool"></i>
+            <i class="bx bxs-cool" aria-hidden="true"></i>
           </div>
           <p class="text-slate-100 font-medium text-base mb-2">
             Below is my{' '}
@@ -176,118 +267,287 @@ const getColSpan = (index: number, gridClass?: string) => {
             </strong>
             the key software, products, and tools I've shipped over my career.
           </p>
-          <p class="text-xs font-mono text-cyan-300/70 leading-relaxed">
-            Click any card to view the expanded details, or a tag for that technology.
+          <p class="text-xs font-mono text-cyan-300/80 leading-relaxed">
+            Hover cards for 3D holo-tilt, lock a stack in the Tech Radar below,
+            or click any card to inspect the full spec matrix.
           </p>
         </div>
       </div>
     </div>
 
-    <!-- 12-Column Asymmetric Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6">
+    <!-- Interactive HUD Tech Radar Lock Console -->
+    <div
+      id="project-radar-bar"
+      class="reveal-on-scroll mb-10 rounded-lg border border-cyan-500/30 bg-slate-950/85 backdrop-blur-md p-3.5 sm:p-4 shadow-[0_0_30px_rgba(0,240,255,0.08)]"
+      data-reveal="dock-center"
+      role="region"
+      aria-label="Filter shipped projects by technology"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-800/90">
+        <div class="flex items-center gap-2.5 font-mono text-xs uppercase tracking-widest text-cyan-300">
+          <i
+            class="bx bx-radar text-base text-cyberCyan animate-spin-slow"
+            aria-hidden="true"
+          ></i>
+          <span class="font-bold">TECH_RADAR || TARGET_LOCK</span>
+        </div>
+        <div class="flex items-center gap-3 font-mono text-[11px]">
+          <span id="radar-status-readout" class="text-slate-300">
+            ALL {validProjects.length} SYSTEMS ONLINE
+          </span>
+          <button
+            id="radar-clear-btn"
+            type="button"
+            class="hidden cursor-pointer items-center gap-1 rounded border border-pink-500/50 bg-pink-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-pink-300 hover:bg-pink-500/30 hover:text-white transition-colors"
+          >
+            <i class="bx bx-x text-sm" aria-hidden="true"></i>
+            <span>Release Lock</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          data-radar-filter="all"
+          aria-pressed="true"
+          class="radar-chip is-active inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 font-mono text-xs font-bold uppercase tracking-wider transition-all"
+        >
+          <span>ALL_SYS</span>
+          <span class="radar-chip__count">{validProjects.length}</span>
+        </button>
+
+        {radarFilters.map((f) => (
+          <button
+            type="button"
+            data-radar-filter={f.key}
+            data-radar-label={f.label}
+            aria-pressed="false"
+            class="radar-chip inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider transition-all"
+          >
+            <span>{f.label}</span>
+            <span class="radar-chip__count">{f.count}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- 12-Column Asymmetric Tactical Grid -->
+    <div
+      id="project-cards-grid"
+      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 lg:gap-7"
+    >
       {validProjects.map((proj, index) => {
-        const staggerDelay = `${(index % 3) * 120}ms`;
+        const staggerDelay = `${(index % 3) * 110}ms`;
         const colSpanClass = proj.gridClass;
+        const meta = cardLayoutMeta[index];
+        const indexNum = String(index + 1).padStart(2, '0');
+        const normalizedTags = proj.tags.map((t) => t.trim().toLowerCase());
         const deferredGif = proj.loadedGifKey
           ? projectImages[proj.loadedGifKey]?.src
           : undefined;
+        const isFeatured = meta.tier === 'featured';
 
         return (
           <div
-            class={`${colSpanClass} opacity-0 translate-y-8 transition-all duration-700 ease-out reveal-on-scroll flex`}
-            style={`transition-delay: ${staggerDelay};`}
+            class={`${colSpanClass} project-card-cell reveal-on-scroll flex`}
+            data-reveal={meta.revealDir}
+            data-project-tags={JSON.stringify(normalizedTags)}
+            data-radar="idle"
+            style={`--stagger-delay: ${staggerDelay};`}
           >
-            <div class="group relative w-full bg-slate-900/80 border border-slate-800 hover:border-cyan-500/60 rounded-xl overflow-hidden transition-all duration-300 hover:shadow-[0_0_30px_rgba(0,240,255,0.25)] flex flex-col">
-              <!-- Thumbnail Image Button -->
-              <button
-                type="button"
-                class="lightbox-trigger w-full text-left overflow-hidden relative cursor-pointer group-hover:opacity-95 transition-opacity"
-                data-title={proj.title}
-                data-image={proj.fullSrc}
-                data-video={proj.videoUrl}
-                data-details={proj.detailsHtml}
-                data-tags={JSON.stringify(proj.tags)}
-                data-cta-url={proj.ctaUrl || ''}
-                data-cta-text={proj.ctaText || ''}
-              >
-                {proj.imageKey.endsWith('.gif') && !deferredGif ? (
-                  <img
-                    src={projectImages[proj.imageKey].src}
-                    alt={proj.title}
-                    width={proj.width}
-                    height={proj.height}
-                    loading={index < 2 ? 'eager' : 'lazy'}
-                    class="w-full h-64 sm:h-72 lg:h-80 object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                ) : (
-                  <Image
-                    src={projectImages[proj.imageKey]}
-                    alt={proj.title}
-                    width={proj.width}
-                    height={proj.height}
-                    format="webp"
-                    densities={[1, 2]}
-                    loading={index < 2 ? 'eager' : 'lazy'}
-                    data-deferred-gif={deferredGif}
-                    class="w-full h-64 sm:h-72 lg:h-80 object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                )}
-                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-60"></div>
-                <div class="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-950/80 text-cyan-400 border border-cyan-500/40 px-2.5 py-1 rounded text-xs font-mono flex items-center gap-1 backdrop-blur-sm">
-                  <i
-                    class={`bx ${proj.videoUrl ? 'bx-play-circle' : 'bx-expand-alt'}`}
-                  ></i>
-                  {proj.videoUrl ? 'Play' : 'Expand'}
-                </div>
-              </button>
+            <article
+              class={`project-slate project-slate--${meta.tier} group relative w-full flex flex-col`}
+            >
+              <!-- Targeting Reticles (light up on hover or radar lock) -->
+              <span
+                class="project-slate__reticle project-slate__reticle--tl"
+                aria-hidden="true"
+              />
+              <span
+                class="project-slate__reticle project-slate__reticle--tr"
+                aria-hidden="true"
+              />
+              <span
+                class="project-slate__reticle project-slate__reticle--bl"
+                aria-hidden="true"
+              />
+              <span
+                class="project-slate__reticle project-slate__reticle--br"
+                aria-hidden="true"
+              />
 
-              <!-- Card Body -->
-              <div class="p-6 flex flex-col flex-grow">
-                <h2 class="text-2xl font-bold font-saira text-white mb-2 group-hover:text-cyan-400 transition-colors">
-                  {proj.title}
-                </h2>
+              <!-- Clipped Cyber Border Shell -->
+              <div class="project-slate__shell flex-grow flex flex-col">
+                <div class="project-slate__inner relative flex-grow flex flex-col overflow-hidden">
+                  <!-- Holographic Specular Foil Overlay -->
+                  <div class="project-slate__glare" aria-hidden="true" />
 
-                <p class="text-slate-400 text-sm leading-relaxed mb-4 flex-grow">
-                  {proj.description}
-                </p>
+                  <!-- Ghosted Oversized Index Watermark -->
+                  <span
+                    class="project-slate__watermark select-none pointer-events-none"
+                    aria-hidden="true"
+                  >
+                    {indexNum}
+                  </span>
 
-                {proj.tags.length > 0 && (
-                  <div class="flex flex-wrap gap-1.5 mb-6">
-                    {proj.tags.map((tag) => (
+                  <!-- Top HUD Telemetry Strip -->
+                  <div class="relative z-10 flex items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-800/90 bg-slate-950/85 font-mono text-[11px] uppercase tracking-widest">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span
+                        class="project-slate__led flex-shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span class="text-slate-400 font-bold">№ {indexNum}</span>
+                      <span class="text-slate-600" aria-hidden="true">
+                        ❖
+                      </span>
+                      <span class="project-slate__tier-label truncate font-bold">
+                        {meta.statusLabel}
+                      </span>
+                    </div>
+
+                    <span class="project-slate__lock-badge flex-shrink-0 font-bold">
+                      TARGET_LOCKED
+                    </span>
+                  </div>
+
+                  <!-- Thumbnail Media Trigger -->
+                  <button
+                    type="button"
+                    class="lightbox-trigger w-full text-left overflow-hidden relative cursor-pointer block"
+                    data-title={proj.title}
+                    data-image={proj.fullSrc}
+                    data-video={proj.videoUrl}
+                    data-details={proj.detailsHtml}
+                    data-tags={JSON.stringify(proj.tags)}
+                    data-cta-url={proj.ctaUrl || ''}
+                    data-cta-text={proj.ctaText || ''}
+                  >
+                    {proj.imageKey.endsWith('.gif') && !deferredGif ? (
+                      <img
+                        src={projectImages[proj.imageKey].src}
+                        alt={proj.title}
+                        width={proj.width}
+                        height={proj.height}
+                        loading={index < 2 ? 'eager' : 'lazy'}
+                        class={`w-full ${
+                          isFeatured
+                            ? 'h-64 sm:h-76 lg:h-[21rem]'
+                            : 'h-60 sm:h-68 lg:h-72'
+                        } object-cover group-hover:scale-105 transition-transform duration-500`}
+                      />
+                    ) : (
+                      <Image
+                        src={projectImages[proj.imageKey]}
+                        alt={proj.title}
+                        width={proj.width}
+                        height={proj.height}
+                        format="webp"
+                        densities={[1, 2]}
+                        loading={index < 2 ? 'eager' : 'lazy'}
+                        data-deferred-gif={deferredGif}
+                        class={`w-full ${
+                          isFeatured
+                            ? 'h-64 sm:h-76 lg:h-[21rem]'
+                            : 'h-60 sm:h-68 lg:h-72'
+                        } object-cover group-hover:scale-105 transition-transform duration-500`}
+                      />
+                    )}
+
+                    <!-- Vignette + Hover Scanline Sweep -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/15 to-transparent opacity-75"></div>
+                    <div class="project-slate__scanline" aria-hidden="true" />
+
+                    <!-- Action HUD Pill -->
+                    <div class="absolute top-3 right-3 opacity-85 group-hover:opacity-100 transition-all bg-slate-950/90 text-cyan-300 border border-cyan-400/50 px-2.5 py-1 rounded text-xs font-mono flex items-center gap-1.5 backdrop-blur-sm shadow-[0_0_15px_rgba(0,240,255,0.25)] group-hover:scale-105">
+                      <i
+                        class={`bx ${proj.videoUrl ? 'bx-play-circle text-sm' : 'bx-expand-alt text-sm'}`}
+                        aria-hidden="true"
+                      ></i>
+                      <span>{proj.videoUrl ? 'Play Feed' : 'Spec Matrix'}</span>
+                    </div>
+
+                    {isFeatured && (
+                      <div class="absolute bottom-3 left-4 flex items-center gap-2 bg-slate-950/85 border border-cyberYellow/50 px-2.5 py-0.5 rounded-sm font-mono text-[10px] font-bold uppercase tracking-widest text-cyberYellow backdrop-blur-sm">
+                        <i class="bx bxs-zap text-xs" aria-hidden="true"></i>
+                        <span>Flagship Architecture</span>
+                      </div>
+                    )}
+                  </button>
+
+                  <!-- Card Body -->
+                  <div class="relative z-10 p-5 sm:p-6 flex flex-col flex-grow">
+                    <h2 class="text-2xl font-bold font-saira text-white mb-2 group-hover:text-cyan-300 transition-colors">
+                      {proj.title}
+                    </h2>
+
+                    <p class="text-slate-300/90 text-sm leading-relaxed mb-5 flex-grow">
+                      {proj.description}
+                    </p>
+
+                    {proj.tags.length > 0 && (
+                      <div class="flex flex-wrap gap-1.5 mb-5">
+                        {proj.tags.map((tag) => (
+                          <button
+                            type="button"
+                            class="project-tech-tag inline-flex cursor-pointer items-center gap-1 rounded border border-cyan-500/30 bg-cyan-950/60 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-300 transition-colors hover:border-cyan-300 hover:bg-cyan-900/60 hover:text-white"
+                            data-tech={tag}
+                            data-tech-key={tag.trim().toLowerCase()}
+                            aria-haspopup="dialog"
+                            aria-expanded="false"
+                          >
+                            {tag}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    <!-- Footer Actions -->
+                    <div class="mt-auto pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+                      {proj.ctaUrl ? (
+                        <a
+                          href={proj.ctaUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="cyber-btn cyber-btn--ghost"
+                        >
+                          <span class="cyber-btn__face">
+                            <span>{proj.ctaText || 'Visit Project'}</span>
+                            <i
+                              class="bx bx-right-arrow-alt cyber-btn__icon"
+                              aria-hidden="true"
+                            ></i>
+                          </span>
+                        </a>
+                      ) : (
+                        <span class="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                          INTERNAL_BUILD
+                        </span>
+                      )}
+
                       <button
                         type="button"
-                        class="project-tech-tag inline-flex cursor-pointer items-center gap-1 rounded border border-cyan-500/30 bg-cyan-950/60 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-300 transition-colors hover:border-cyan-300 hover:text-white"
-                        data-tech={tag}
-                        aria-haspopup="dialog"
-                        aria-expanded="false"
+                        class="lightbox-trigger inline-flex cursor-pointer items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-cyan-300 transition-colors"
+                        data-title={proj.title}
+                        data-image={proj.fullSrc}
+                        data-video={proj.videoUrl}
+                        data-details={proj.detailsHtml}
+                        data-tags={JSON.stringify(proj.tags)}
+                        data-cta-url={proj.ctaUrl || ''}
+                        data-cta-text={proj.ctaText || ''}
                       >
-                        {tag}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                <!-- CTA Link Button -->
-                {proj.ctaUrl && (
-                  <div class="mt-auto pt-2">
-                    <a
-                      href={proj.ctaUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="cyber-btn cyber-btn--ghost"
-                    >
-                      <span class="cyber-btn__face">
-                        <span>{proj.ctaText || 'Visit Project'}</span>
+                        <span>Inspect</span>
                         <i
-                          class="bx bx-right-arrow-alt cyber-btn__icon"
+                          class="bx bx-chevron-right text-base"
                           aria-hidden="true"
                         ></i>
-                      </span>
-                    </a>
+                      </button>
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
-            </div>
+            </article>
           </div>
         );
       })}
@@ -372,7 +632,11 @@ const getColSpan = (index: number, gridClass?: string) => {
   id="project-tag-tech"
   set:html={JSON.stringify(
     keyTechnologies.filter((tech) =>
-      projects.some((project) => project.tags.includes(tech.name))
+      projects.some((project) =>
+        project.tags.some(
+          (t) => t.trim().toLowerCase() === tech.name.trim().toLowerCase()
+        )
+      )
     )
   ).replaceAll('<', '\\u003c')}
 ></script>
@@ -383,19 +647,27 @@ const getColSpan = (index: number, gridClass?: string) => {
   aria-modal="false"
   aria-hidden="true"
   aria-labelledby="tech-pop-name"
-  class="fixed z-[10050] hidden w-[min(20rem,calc(100vw-1rem))] rounded-lg border border-cyan-500/40 bg-slate-950 p-4 shadow-[0_0_30px_rgba(0,240,255,0.18)]"
+  class="fixed z-[10050] hidden w-[min(21rem,calc(100vw-1rem))] rounded-lg border border-cyan-500/40 bg-slate-950 p-4 shadow-[0_0_30px_rgba(0,240,255,0.18)]"
 >
-  <div
-    id="tech-pop-icon"
-    class="mb-3 flex h-11 w-11 items-center justify-center rounded-md border border-slate-800 bg-slate-900/80"
-    aria-hidden="true"
-  >
+  <div class="flex items-start justify-between gap-3">
+    <div
+      id="tech-pop-icon"
+      class="mb-3 flex h-11 w-11 items-center justify-center rounded-md border border-slate-800 bg-slate-900/80"
+      aria-hidden="true"
+    ></div>
+    <button
+      id="tech-pop-radar-btn"
+      type="button"
+      class="inline-flex cursor-pointer items-center gap-1 rounded border border-cyan-400/40 bg-cyan-400/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-cyan-300 hover:bg-cyan-400 hover:text-slate-950 transition-colors"
+    >
+      <i class="bx bx-radar text-xs" aria-hidden="true"></i>
+      <span>Radar Lock</span>
+    </button>
   </div>
   <h3
     id="tech-pop-name"
     class="font-saira text-xl font-bold tracking-wide text-white"
-  >
-  </h3>
+  ></h3>
   <p id="tech-pop-desc" class="mt-2 text-sm leading-relaxed text-slate-300"></p>
   <div class="mt-4 flex items-center gap-2">
     <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500">
@@ -404,40 +676,697 @@ const getColSpan = (index: number, gridClass?: string) => {
     <span
       id="tech-pop-years"
       class="inline-flex items-center rounded-full border border-cyan-400/40 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-xs font-bold text-cyan-300"
-    >
-    </span>
+    ></span>
   </div>
 </div>
+
+<style>
+  @keyframes radar-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .animate-spin-slow {
+    animation: radar-spin 6s linear infinite;
+  }
+
+  /* ==========================================================================
+     PROJECT LAUNCHES — Split-Character Masked Block-Wipe Headline
+     ========================================================================== */
+  .launch-title {
+    font-size: clamp(3.1rem, 8.6vw, 7.6rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    perspective: 900px;
+  }
+
+  .launch-word {
+    position: relative;
+    display: inline-flex;
+    overflow: hidden;
+    padding: 0.06em 0.14em 0.12em 0.02em;
+  }
+
+  /* Sliding Cyber Shutter Block Bar */
+  .launch-word__wipe {
+    position: absolute;
+    inset: 0.06em 0 0.1em 0;
+    z-index: 20;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      var(--cyberCyan) 0%,
+      var(--cyberYellow) 55%,
+      var(--cyberRed) 100%
+    );
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  .launch-word__wipe--alt {
+    background: linear-gradient(
+      90deg,
+      var(--cyberYellow) 0%,
+      var(--cyberCyan) 55%,
+      #a855f7 100%
+    );
+  }
+
+  .launch-char {
+    position: relative;
+    display: inline-block;
+    transform-origin: 50% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(3px 4px 0 rgba(1, 126, 127, 0.55))
+      drop-shadow(6px 8px 0 rgba(2, 6, 23, 0.95));
+    transition:
+      transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+      filter 0.22s ease;
+  }
+
+  .launch-char--top {
+    background-image: linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #a5f3fc 46%,
+      #06b6d4 50%,
+      #38bdf8 82%,
+      #e0f2fe 100%
+    );
+  }
+
+  .launch-char--bottom {
+    background-image: linear-gradient(
+      180deg,
+      #fef08a 0%,
+      #67e8f9 44%,
+      #0284c7 50%,
+      #818cf8 82%,
+      #f472b6 100%
+    );
+  }
+
+  /* Chromatic Trail Echo Behind Each Split Letter */
+  .launch-char::before {
+    content: attr(data-char);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: var(--cyberCyan);
+    -webkit-text-fill-color: var(--cyberCyan);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Initial Pre-Scroll State */
+  html.js-motion .launch-title:not(.is-launched) .launch-char {
+    opacity: 0;
+    transform: translate3d(0, 118%, 0) rotateX(-68deg) skewY(8deg);
+  }
+
+  /* Scroll-Triggered Launch Choreography */
+  html.js-motion .launch-title.is-launched .launch-word__wipe {
+    animation: launch-shutter-sweep 0.68s cubic-bezier(0.65, 0, 0.35, 1)
+      var(--line-delay, 0ms) both;
+  }
+
+  html.js-motion .launch-title.is-launched .launch-char {
+    animation: launch-char-rise 0.72s cubic-bezier(0.2, 1.28, 0.32, 1)
+      calc(var(--line-delay, 0ms) + var(--char-i, 0) * 42ms + 90ms) both;
+  }
+
+  html.js-motion .launch-title.is-launched .launch-char::before {
+    animation: launch-char-echo 0.72s ease-out
+      calc(var(--line-delay, 0ms) + var(--char-i, 0) * 42ms + 90ms) both;
+  }
+
+  /* Interactive Per-Character Thruster Pop on Hover */
+  .launch-title.is-launched .launch-char:hover {
+    transform: translateY(-0.08em) scale(1.08);
+    filter: drop-shadow(0 0 16px rgba(0, 240, 255, 0.75))
+      drop-shadow(4px 6px 0 rgba(255, 0, 85, 0.7));
+  }
+
+  @keyframes launch-shutter-sweep {
+    0% {
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+    45% {
+      transform: scaleX(1);
+      transform-origin: left center;
+    }
+    50% {
+      transform: scaleX(1);
+      transform-origin: right center;
+    }
+    100% {
+      transform: scaleX(0);
+      transform-origin: right center;
+    }
+  }
+
+  @keyframes launch-char-rise {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 118%, 0) rotateX(-68deg) skewY(8deg);
+    }
+    65% {
+      opacity: 1;
+      transform: translate3d(0, -5%, 0) rotateX(8deg) skewY(-1deg);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) rotateX(0deg) skewY(0deg);
+    }
+  }
+
+  @keyframes launch-char-echo {
+    0% {
+      opacity: 0;
+      transform: translate3d(-4px, 28%, 0);
+    }
+    35% {
+      opacity: 0.85;
+      transform: translate3d(5px, -8%, 0);
+      color: var(--cyberYellow);
+      -webkit-text-fill-color: var(--cyberYellow);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  /* Radar Filter Chips */
+  .radar-chip {
+    clip-path: polygon(
+      0 0,
+      calc(100% - 7px) 0,
+      100% 7px,
+      100% 100%,
+      7px 100%,
+      0 calc(100% - 7px)
+    );
+    border: 1px solid rgba(51, 65, 85, 0.9);
+    background: rgba(15, 23, 42, 0.85);
+    color: #cbd5e1;
+  }
+
+  .radar-chip:hover {
+    border-color: rgba(0, 240, 255, 0.6);
+    color: #ffffff;
+    background: rgba(8, 51, 68, 0.65);
+  }
+
+  .radar-chip.is-active {
+    border-color: var(--cyberCyan);
+    background: color-mix(in srgb, var(--cyberCyan) 20%, #020617);
+    color: var(--cyberCyan);
+    box-shadow: 0 0 16px rgba(0, 240, 255, 0.25);
+  }
+
+  .radar-chip__count {
+    font-size: 10px;
+    padding: 0.05rem 0.38rem;
+    border-radius: 2px;
+    background: rgba(2, 6, 23, 0.8);
+    color: #67e8f9;
+  }
+
+  /* Tactical Data-Slate Card Architecture */
+  .project-slate {
+    --slate-accent: var(--cyberCyan);
+    --slate-secondary: #38bdf8;
+    --rx: 0deg;
+    --ry: 0deg;
+    --gx: 50%;
+    --gy: 50%;
+    --glare-opacity: 0;
+    transform-style: preserve-3d;
+    transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition:
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.35s ease,
+      opacity 0.35s ease;
+    will-change: transform;
+  }
+
+  .project-slate--featured {
+    --slate-accent: #00f0ff;
+    --slate-secondary: #f6ff00;
+  }
+
+  .project-slate--highlight {
+    --slate-accent: #ff3b3b;
+    --slate-secondary: #f19e63;
+  }
+
+  .project-slate--laanc {
+    --slate-accent: #7dff74;
+    --slate-secondary: #00f0ff;
+  }
+
+  .project-slate__shell {
+    padding: 1px;
+    clip-path: polygon(
+      0 0,
+      calc(100% - 22px) 0,
+      100% 22px,
+      100% 100%,
+      22px 100%,
+      0 calc(100% - 22px)
+    );
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--slate-accent) 48%, transparent) 0%,
+      rgba(30, 41, 59, 0.85) 48%,
+      color-mix(in srgb, var(--slate-secondary) 38%, transparent) 100%
+    );
+    transition:
+      background 0.3s ease,
+      filter 0.3s ease;
+  }
+
+  .project-slate:hover .project-slate__shell,
+  .project-card-cell[data-radar='locked'] .project-slate__shell {
+    background: linear-gradient(
+      135deg,
+      var(--slate-accent) 0%,
+      color-mix(in srgb, var(--slate-accent) 45%, #0f172a) 50%,
+      var(--slate-secondary) 100%
+    );
+    filter: drop-shadow(
+      0 0 22px color-mix(in srgb, var(--slate-accent) 32%, transparent)
+    );
+  }
+
+  .project-slate--featured .project-slate__shell {
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--cyberCyan) 78%, transparent) 0%,
+      rgba(15, 23, 42, 0.9) 45%,
+      color-mix(in srgb, var(--cyberYellow) 62%, transparent) 100%
+    );
+  }
+
+  .project-slate__inner {
+    clip-path: polygon(
+      0 0,
+      calc(100% - 21px) 0,
+      100% 21px,
+      100% 100%,
+      21px 100%,
+      0 calc(100% - 21px)
+    );
+    background: linear-gradient(
+      180deg,
+      rgba(9, 14, 28, 0.88) 0%,
+      rgba(4, 9, 20, 0.92) 100%
+    );
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* Holographic Foil Glare Layer */
+  .project-slate__glare {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    opacity: var(--glare-opacity, 0);
+    background:
+      radial-gradient(
+        circle 280px at var(--gx) var(--gy),
+        rgba(255, 255, 255, 0.16),
+        color-mix(in srgb, var(--slate-accent) 16%, transparent) 38%,
+        transparent 72%
+      ),
+      linear-gradient(
+        115deg,
+        transparent 25%,
+        rgba(0, 240, 255, 0.06) 46%,
+        rgba(246, 255, 0, 0.05) 54%,
+        transparent 75%
+      );
+    mix-blend-mode: screen;
+    transition: opacity 0.25s ease;
+  }
+
+  .project-slate__watermark {
+    position: absolute;
+    right: 0.85rem;
+    bottom: 2.6rem;
+    z-index: 1;
+    font-family: 'Saira', sans-serif;
+    font-weight: 900;
+    font-size: 5.5rem;
+    line-height: 0.8;
+    letter-spacing: -0.06em;
+    color: rgba(255, 255, 255, 0.035);
+    transition:
+      color 0.35s ease,
+      transform 0.35s ease;
+  }
+
+  .project-slate:hover .project-slate__watermark {
+    color: color-mix(in srgb, var(--slate-accent) 13%, transparent);
+    transform: translateX(-4px) scale(1.04);
+  }
+
+  .project-slate__led {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--slate-accent);
+    box-shadow: 0 0 8px var(--slate-accent);
+  }
+
+  .project-slate__tier-label {
+    color: var(--slate-accent);
+  }
+
+  .project-slate--highlight .project-slate__tier-label {
+    color: #ff7b7b;
+  }
+
+  .project-slate__scanline {
+    position: absolute;
+    inset-inline: 0;
+    top: -15%;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--slate-accent),
+      transparent
+    );
+    box-shadow: 0 0 12px var(--slate-accent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .project-slate:hover .project-slate__scanline {
+    animation: slate-scan 1.6s ease-in-out infinite;
+  }
+
+  @keyframes slate-scan {
+    0% {
+      top: 0%;
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.85;
+    }
+    85% {
+      opacity: 0.85;
+    }
+    100% {
+      top: 100%;
+      opacity: 0;
+    }
+  }
+
+  /* Corner Target-Lock Reticles */
+  .project-slate__reticle {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-color: var(--slate-accent);
+    pointer-events: none;
+    z-index: 30;
+    opacity: 0;
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .project-slate--featured .project-slate__reticle {
+    opacity: 0.55;
+  }
+
+  .project-slate__reticle--tl {
+    top: -4px;
+    left: -4px;
+    border-top: 2px solid var(--slate-accent);
+    border-left: 2px solid var(--slate-accent);
+    transform: translate(-5px, -5px);
+  }
+  .project-slate__reticle--tr {
+    top: -4px;
+    right: -4px;
+    border-top: 2px solid var(--slate-accent);
+    border-right: 2px solid var(--slate-accent);
+    transform: translate(5px, -5px);
+  }
+  .project-slate__reticle--bl {
+    bottom: -4px;
+    left: -4px;
+    border-bottom: 2px solid var(--slate-accent);
+    border-left: 2px solid var(--slate-accent);
+    transform: translate(-5px, 5px);
+  }
+  .project-slate__reticle--br {
+    bottom: -4px;
+    right: -4px;
+    border-bottom: 2px solid var(--slate-accent);
+    border-right: 2px solid var(--slate-accent);
+    transform: translate(5px, 5px);
+  }
+
+  .project-slate:hover .project-slate__reticle,
+  .project-card-cell[data-radar='locked'] .project-slate__reticle {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+
+  /* Radar Lock States */
+  .project-slate__lock-badge {
+    display: none;
+    font-size: 10px;
+    padding: 0.1rem 0.45rem;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--cyberYellow) 18%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cyberYellow) 65%, transparent);
+    color: var(--cyberYellow);
+  }
+
+  .project-card-cell[data-radar='locked'] .project-slate__lock-badge {
+    display: inline-block;
+  }
+
+  .project-card-cell[data-radar='dimmed'] .project-slate {
+    opacity: 0.22;
+    filter: grayscale(0.8) brightness(0.75);
+    transform: scale(0.975);
+  }
+
+  .project-card-cell[data-radar='dimmed'] .project-slate:hover {
+    opacity: 0.65;
+    filter: grayscale(0.2);
+  }
+
+  .project-tech-tag.is-radar-match {
+    border-color: var(--cyberYellow) !important;
+    background: rgba(246, 255, 0, 0.16) !important;
+    color: var(--cyberYellow) !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-spin-slow,
+    .project-slate:hover .project-slate__scanline {
+      animation: none;
+    }
+    .project-slate {
+      transition: none;
+      transform: none !important;
+    }
+  }
+</style>
 
 <script>
   import { Modal } from 'flowbite';
   import { playUiSound } from '../utils/uiSounds';
 
-  // 1. Intersection Observer for Scroll Animations
-  const observerOptions = {
-    root: null,
-    rootMargin: '0px 0px -50px 0px',
-    threshold: 0.15,
-  };
+  // 0. Scroll-Triggered Launch Animation for "PROJECT LAUNCHES"
+  const launchHeader = document.getElementById('project-launches-header');
+  const launchTitle = document.getElementById('project-launches-title');
 
-  const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.remove('opacity-0', 'translate-y-8');
-        revealObserver.unobserve(entry.target);
-      }
+  if (launchHeader && launchTitle) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      launchTitle.classList.add('is-launched');
+    } else {
+      const launchIo = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              launchTitle.classList.add('is-launched');
+            } else if (
+              entry.boundingClientRect.top >
+              window.innerHeight * 0.9
+            ) {
+              // Re-arm when scrolled completely back up into Hero so scrolling down replays it
+              launchTitle.classList.remove('is-launched');
+            }
+          });
+        },
+        { threshold: 0.05 }
+      );
+      launchIo.observe(launchHeader);
+    }
+  }
+
+  // 1. 3D Holo-Tilt & Specular Foil Pointer Controller (Desktop Fine Pointer)
+  const canHoverTilt =
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (canHoverTilt) {
+    document
+      .querySelectorAll<HTMLElement>('#project-cards-grid .project-slate')
+      .forEach((slate) => {
+        let raf = 0;
+        let clientX = 0;
+        let clientY = 0;
+
+        const updateTilt = () => {
+          raf = 0;
+          const rect = slate.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const px = Math.max(
+            0,
+            Math.min(1, (clientX - rect.left) / rect.width)
+          );
+          const py = Math.max(
+            0,
+            Math.min(1, (clientY - rect.top) / rect.height)
+          );
+          const rx = ((0.5 - py) * 7).toFixed(2);
+          const ry = ((px - 0.5) * 8).toFixed(2);
+
+          slate.style.setProperty('--rx', `${rx}deg`);
+          slate.style.setProperty('--ry', `${ry}deg`);
+          slate.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
+          slate.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
+          slate.style.setProperty('--glare-opacity', '1');
+        };
+
+        slate.addEventListener(
+          'pointermove',
+          (e) => {
+            clientX = e.clientX;
+            clientY = e.clientY;
+            if (!raf) raf = requestAnimationFrame(updateTilt);
+          },
+          { passive: true }
+        );
+
+        slate.addEventListener('pointerleave', () => {
+          if (raf) {
+            cancelAnimationFrame(raf);
+            raf = 0;
+          }
+          slate.style.setProperty('--rx', '0deg');
+          slate.style.setProperty('--ry', '0deg');
+          slate.style.setProperty('--glare-opacity', '0');
+        });
+      });
+  }
+
+  // 2. Interactive Tech Radar Lock Controller
+  const radarChips = Array.from(
+    document.querySelectorAll<HTMLButtonElement>(
+      '#project-radar-bar .radar-chip'
+    )
+  );
+  const cardCells = Array.from(
+    document.querySelectorAll<HTMLElement>(
+      '#project-cards-grid .project-card-cell'
+    )
+  );
+  const radarReadout = document.getElementById('radar-status-readout');
+  const radarClearBtn = document.getElementById('radar-clear-btn');
+  let activeRadarKey = 'all';
+
+  function applyRadarLock(nextKey: string, displayLabel?: string) {
+    const normalized = nextKey.trim().toLowerCase();
+    activeRadarKey =
+      normalized === activeRadarKey && normalized !== 'all'
+        ? 'all'
+        : normalized;
+
+    radarChips.forEach((chip) => {
+      const isMatch = chip.dataset.radarFilter === activeRadarKey;
+      chip.classList.toggle('is-active', isMatch);
+      chip.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
     });
-  }, observerOptions);
 
-  document.querySelectorAll('.reveal-on-scroll').forEach((el) => {
-    revealObserver.observe(el);
+    let lockedCount = 0;
+    cardCells.forEach((cell) => {
+      const tags: string[] = JSON.parse(cell.dataset.projectTags || '[]');
+      if (activeRadarKey === 'all') {
+        cell.dataset.radar = 'idle';
+        lockedCount++;
+      } else if (tags.includes(activeRadarKey)) {
+        cell.dataset.radar = 'locked';
+        lockedCount++;
+      } else {
+        cell.dataset.radar = 'dimmed';
+      }
+
+      cell
+        .querySelectorAll<HTMLElement>('.project-tech-tag')
+        .forEach((tagBtn) => {
+          tagBtn.classList.toggle(
+            'is-radar-match',
+            activeRadarKey !== 'all' &&
+              tagBtn.dataset.techKey === activeRadarKey
+          );
+        });
+    });
+
+    if (radarReadout) {
+      if (activeRadarKey === 'all') {
+        radarReadout.textContent = `ALL ${cardCells.length} SYSTEMS ONLINE`;
+      } else {
+        const label = (displayLabel || activeRadarKey).toUpperCase();
+        radarReadout.textContent = `LOCKED: ${String(lockedCount).padStart(2, '0')} / ${cardCells.length} || ${label}`;
+      }
+    }
+
+    if (radarClearBtn) {
+      radarClearBtn.classList.toggle('hidden', activeRadarKey === 'all');
+      radarClearBtn.classList.toggle('inline-flex', activeRadarKey !== 'all');
+    }
+  }
+
+  radarChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      playUiSound('click');
+      applyRadarLock(
+        chip.dataset.radarFilter || 'all',
+        chip.dataset.radarLabel
+      );
+    });
   });
 
-  // 2. Initialize Flowbite Modal
+  radarClearBtn?.addEventListener('click', () => {
+    playUiSound('whoosh');
+    applyRadarLock('all');
+  });
+
+  // 3. Initialize Flowbite Modal
   const modalElement = document.getElementById('project-detail-modal');
   const modal = modalElement ? new Modal(modalElement) : null;
 
-  // Elements inside Modal to update dynamically
   const modalTitle = document.getElementById('modal-title');
   const modalMedia = document.getElementById('modal-media');
   const modalDetails = document.getElementById('modal-details');
@@ -453,7 +1382,6 @@ const getColSpan = (index: number, gridClass?: string) => {
     if (modalMedia) modalMedia.innerHTML = '';
   };
 
-  // Add click handlers for all project triggers
   document.querySelectorAll('.lightbox-trigger').forEach((trigger) => {
     trigger.addEventListener('click', () => {
       const btn = trigger as HTMLButtonElement;
@@ -483,7 +1411,6 @@ const getColSpan = (index: number, gridClass?: string) => {
 
       closeTechPopover();
 
-      // Populate Tags
       if (modalTags) {
         modalTags.replaceChildren(
           ...tags.map((tag: string) => {
@@ -492,6 +1419,7 @@ const getColSpan = (index: number, gridClass?: string) => {
             button.className =
               'project-tech-tag inline-flex cursor-pointer items-center gap-1 rounded-md border border-cyan-500/40 bg-cyan-950/80 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-cyan-300 transition-colors hover:border-cyan-300 hover:text-white';
             button.dataset.tech = tag;
+            button.dataset.techKey = tag.trim().toLowerCase();
             button.textContent = tag;
             button.setAttribute('aria-haspopup', 'dialog');
             button.setAttribute('aria-expanded', 'false');
@@ -500,7 +1428,6 @@ const getColSpan = (index: number, gridClass?: string) => {
         );
       }
 
-      // Populate CTA Button
       if (modalCtaBtn && modalCtaText) {
         if (ctaUrl) {
           modalCtaBtn.href = ctaUrl;
@@ -512,7 +1439,6 @@ const getColSpan = (index: number, gridClass?: string) => {
         }
       }
 
-      // Show Modal via Flowbite JS API
       if (modal) {
         modal.show();
         playUiSound('ui');
@@ -520,7 +1446,6 @@ const getColSpan = (index: number, gridClass?: string) => {
     });
   });
 
-  // Smooth Animated Close Function
   const closeModalWithAnimation = () => {
     if (!modalElement || !modal) return;
     if (
@@ -542,7 +1467,6 @@ const getColSpan = (index: number, gridClass?: string) => {
     }, 240);
   };
 
-  // Bind close buttons explicitly
   document.querySelectorAll('.close-modal-btn').forEach((closeBtn) => {
     closeBtn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -550,13 +1474,13 @@ const getColSpan = (index: number, gridClass?: string) => {
     });
   });
 
-  // Close when clicking backdrop
   modalElement?.addEventListener('click', (e) => {
     if (e.target === modalElement) {
       closeModalWithAnimation();
     }
   });
 
+  // 4. Tech Experience Popover + One-Click Radar Lock Bridge
   interface TagTech {
     name: string;
     description: string;
@@ -566,12 +1490,12 @@ const getColSpan = (index: number, gridClass?: string) => {
     years: number;
   }
 
-  const techByName = new Map<string, TagTech>(
+  const techByKey = new Map<string, TagTech>(
     (
       JSON.parse(
         document.getElementById('project-tag-tech')?.textContent || '[]'
       ) as TagTech[]
-    ).map((tech) => [tech.name, tech])
+    ).map((tech) => [tech.name.trim().toLowerCase(), tech])
   );
 
   const techPopover = document.getElementById('tech-tag-popover');
@@ -579,7 +1503,9 @@ const getColSpan = (index: number, gridClass?: string) => {
   const techPopName = document.getElementById('tech-pop-name');
   const techPopDesc = document.getElementById('tech-pop-desc');
   const techPopYears = document.getElementById('tech-pop-years');
+  const techPopRadarBtn = document.getElementById('tech-pop-radar-btn');
   let openTechTag: HTMLButtonElement | null = null;
+  let currentPopoverTech: TagTech | null = null;
   let ignoreScrollUntil = 0;
 
   function setTechTagOpen(button: HTMLButtonElement | null, open: boolean) {
@@ -595,6 +1521,7 @@ const getColSpan = (index: number, gridClass?: string) => {
     techPopover?.setAttribute('aria-hidden', 'true');
     setTechTagOpen(openTechTag, false);
     openTechTag = null;
+    currentPopoverTech = null;
   }
 
   function paintTechIcon(tech: TagTech) {
@@ -660,8 +1587,15 @@ const getColSpan = (index: number, gridClass?: string) => {
   }
 
   function openTechPopover(anchor: HTMLButtonElement) {
-    const tech = techByName.get(anchor.dataset.tech || '');
-    if (!tech || !techPopover || !techPopName || !techPopDesc || !techPopYears) {
+    const key = (anchor.dataset.tech || '').trim().toLowerCase();
+    const tech = techByKey.get(key);
+    if (
+      !tech ||
+      !techPopover ||
+      !techPopName ||
+      !techPopDesc ||
+      !techPopYears
+    ) {
       return;
     }
     if (openTechTag === anchor) {
@@ -670,6 +1604,7 @@ const getColSpan = (index: number, gridClass?: string) => {
     }
     setTechTagOpen(openTechTag, false);
     openTechTag = anchor;
+    currentPopoverTech = tech;
     setTechTagOpen(anchor, true);
     paintTechIcon(tech);
     techPopName.textContent = tech.name;
@@ -681,6 +1616,13 @@ const getColSpan = (index: number, gridClass?: string) => {
     ignoreScrollUntil = performance.now() + 150;
     playUiSound('click');
   }
+
+  techPopRadarBtn?.addEventListener('click', () => {
+    if (!currentPopoverTech) return;
+    playUiSound('ui');
+    applyRadarLock(currentPopoverTech.name, currentPopoverTech.name);
+    closeTechPopover();
+  });
 
   document.addEventListener('click', (event) => {
     const target = event.target;

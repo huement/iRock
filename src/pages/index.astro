@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Starfield from '../components/Starfield';
+import PlanetarySystem from '../components/PlanetarySystem.astro';
 import Hero from '../components/Hero.astro';
 import SectionNav from '../components/SectionNav.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
@@ -56,8 +57,9 @@ const websiteSchema = {
   description="Full Stack RockStar Web Developer. Expert with TypeScript, PHP & Python. 11 years of experience building web applications, and over 5 years building Java based Android Applications. I focus on UI/UX as well as AI automation."
 >
   <Starfield client:visible />
+  <PlanetarySystem />
 
-  <div style="min-height: 100vh;">
+  <div class="relative z-20" style="min-height: 100vh;">
     <Hero />
   </div>
 
@@ -72,10 +74,9 @@ const websiteSchema = {
   ></cosmic-wave>
 
   <SectionNav />
-  <div class="bg-wave -mb-[1px] h-[20px]"></div>
 
   <cosmic-wave
-    class="fill-wave-medium nav-wave nav-wave-bottom"
+    class="fill-wave-medium nav-wave nav-wave-bottom z-20 -mt-[5px]"
     data-wave-points="9"
     data-wave-variance="1"
     data-wave-face="bottom"
@@ -83,13 +84,14 @@ const websiteSchema = {
     data-circles="true"
     data-wave-animate="true"
   ></cosmic-wave>
+
   <main class="main">
     <ProjectGrid />
 
     <!-- Cyber HUD Seam Divider -->
     <SectionDivider />
 
-    <div class="relative z-10">
+    <div class="relative z-20">
       <Timeline client:visible />
     </div>
 
@@ -97,7 +99,7 @@ const websiteSchema = {
 
     <HobbiesCarousel />
   </main>
-  <div class="relative z-10" style="margin-top:-135px;margin-bottom: -65px;">
+  <div class="relative z-20" style="margin-top:-135px;margin-bottom: -65px;">
     <cosmic-wave
       class="fill-wave-ultra hobby-wave mobile-move-down mb-[-10px]"
       data-wave-points="11"

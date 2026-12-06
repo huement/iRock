@@ -114,6 +114,11 @@ const schemaMarkup = {
       as="style"
       onload="this.onload=null;this.rel='stylesheet'"
     />
+    <script is:inline>
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('js-motion');
+      }
+    </script>
   </head>
   <body>
     <div class="site-root">
@@ -124,8 +129,11 @@ const schemaMarkup = {
       import '@huement/cosmicwave';
       import { preloadUiSounds } from '../utils/uiSounds';
       import { attachWaveBubbles } from '../utils/waveBubbles';
+      import { initScrollChoreography } from '../utils/scrollChoreography';
 
       preloadUiSounds();
+      initScrollChoreography();
+      document.addEventListener('astro:page-load', initScrollChoreography);
 
       const initBubbles = () => {
         // Wait brief tick for custom element SVG rendering
