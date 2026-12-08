@@ -22,12 +22,105 @@ import moonUrl from '../assets/imgs/moon.png?url';
     height: 100vh;
     z-index: 5;
     pointer-events: none;
-    transform: translateZ(0);
-    will-change: transform;
+    opacity: 0;
+    will-change: opacity;
   }
 </style>
 
 <script>
+  interface Vec3 {
+    x: number;
+    y: number;
+    z: number;
+  }
+
+  interface EulerTrig {
+    cosX: number;
+    sinX: number;
+    cosY: number;
+    sinY: number;
+    cosZ: number;
+    sinZ: number;
+  }
+
+  function makeEulerTrig(rx: number, ry: number, rz: number): EulerTrig {
+    return {
+      cosX: Math.cos(rx),
+      sinX: Math.sin(rx),
+      cosY: Math.cos(ry),
+      sinY: Math.sin(ry),
+      cosZ: Math.cos(rz),
+      sinZ: Math.sin(rz),
+    };
+  }
+
+  // Matches THREE.Vector3.applyEuler(new THREE.Euler(rx, ry, rz, 'XYZ'))
+  function rotateXYZ(
+    vx: number,
+    vy: number,
+    vz: number,
+    e: EulerTrig,
+    out: Vec3
+  ): Vec3 {
+    const x1 = vx * e.cosZ - vy * e.sinZ;
+    const y1 = vx * e.sinZ + vy * e.cosZ;
+    const z1 = vz;
+
+    const x2 = x1 * e.cosY + z1 * e.sinY;
+    const y2 = y1;
+    const z2 = -x1 * e.sinY + z1 * e.cosY;
+
+    out.x = x2;
+    out.y = y2 * e.cosX - z2 * e.sinX;
+    out.z = y2 * e.sinX + z2 * e.cosX;
+    return out;
+  }
+
+  function lerp(a: number, b: number, t: number): number {
+    return a + (b - a) * t;
+  }
+
+  function smoothstep(min: number, max: number, value: number): number {
+    const x = Math.max(0, Math.min(1, (value - min) / (max - min)));
+    return x * x * (3 - 2 * x);
+  }
+
+  function createGlowCanvas(
+    innerColor: string,
+    outerColor: string
+  ): HTMLCanvasElement {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const gctx = c.getContext('2d')!;
+    const g = gctx.createRadialGradient(64, 64, 6, 64, 64, 64);
+    g.addColorStop(0, innerColor);
+    g.addColorStop(0.45, outerColor);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    gctx.fillStyle = g;
+    gctx.fillRect(0, 0, 128, 128);
+    return c;
+  }
+
+  function loadDecodedImage(url: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        if (typeof img.decode === 'function') {
+          img.decode().then(
+            () => resolve(img),
+            () => resolve(img)
+          );
+        } else {
+          resolve(img);
+        }
+      };
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+
   function bootPlanetarySystemWhenReady() {
     const canvas = document.getElementById(
       'planetary-canvas'
@@ -39,39 +132,27 @@ import moonUrl from '../assets/imgs/moon.png?url';
       return;
     }
 
-    let started = false;
-    const launch = () => {
-      if (started) return;
-      started = true;
-      window.removeEventListener('scroll', onFirstScroll);
+    const scheduleInit = () => {
       const run = () => {
         void initPlanetaryScene(canvas);
       };
       if ('requestIdleCallback' in window) {
-        window.requestIdleCallback(run, { timeout: 1000 });
+        window.requestIdleCallback(run, { timeout: 1200 });
       } else {
-        window.setTimeout(run, 32);
+        window.setTimeout(run, 64);
       }
     };
 
-    const onFirstScroll = () => {
-      if (window.scrollY <= 12) return;
-      launch();
-    };
-
-    // Defer Three.js scene + texture fetches until after first scroll so
-    // initial page load (LCP / TBT) stays completely untouched.
-    if (window.scrollY > 12) {
-      if (document.readyState === 'complete') launch();
-      else window.addEventListener('load', launch, { once: true });
+    // Warm up cleanly during post-load idle (never on first scroll, and using
+    // 2D canvas so Starfield retains exclusive ownership of WebGL).
+    if (document.readyState === 'complete') {
+      scheduleInit();
     } else {
-      window.addEventListener('scroll', onFirstScroll, { passive: true });
+      window.addEventListener('load', scheduleInit, { once: true });
     }
   }
 
   async function initPlanetaryScene(canvas: HTMLCanvasElement) {
-    const THREE = await import('three');
-
     const urls = {
       outrun: canvas.dataset.outrun || '',
       triangle: canvas.dataset.triangle || '',
@@ -80,85 +161,31 @@ import moonUrl from '../assets/imgs/moon.png?url';
     };
     if (!urls.outrun || !urls.triangle || !urls.blackhole || !urls.moon) return;
 
-    const smoothstep = (min: number, max: number, value: number) => {
-      const x = Math.max(0, Math.min(1, (value - min) / (max - min)));
-      return x * x * (3 - 2 * x);
-    };
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    const createGlowTexture = (innerHex: string, outerHex: string) => {
-      const c = document.createElement('canvas');
-      c.width = 128;
-      c.height = 128;
-      const ctx = c.getContext('2d')!;
-      const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 64);
-      g.addColorStop(0, innerHex);
-      g.addColorStop(0.45, outerHex);
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 128, 128);
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
-    };
-
-    const loader = new THREE.TextureLoader();
-    const loadCrispPixelTexture = (url: string) =>
-      new Promise<import('three').Texture>((resolve, reject) => {
-        loader.load(
-          url,
-          (tex) => {
-            tex.magFilter = THREE.NearestFilter;
-            tex.minFilter = THREE.NearestFilter;
-            tex.generateMipmaps = false;
-            tex.colorSpace = THREE.SRGBColorSpace;
-            tex.needsUpdate = true;
-            resolve(tex);
-          },
-          undefined,
-          reject
-        );
-      });
-
-    let textures: [
-      import('three').Texture,
-      import('three').Texture,
-      import('three').Texture,
-      import('three').Texture,
+    let images: [
+      HTMLImageElement,
+      HTMLImageElement,
+      HTMLImageElement,
+      HTMLImageElement,
     ];
     try {
-      textures = await Promise.all([
-        loadCrispPixelTexture(urls.outrun),
-        loadCrispPixelTexture(urls.triangle),
-        loadCrispPixelTexture(urls.blackhole),
-        loadCrispPixelTexture(urls.moon),
+      images = await Promise.all([
+        loadDecodedImage(urls.outrun),
+        loadDecodedImage(urls.triangle),
+        loadDecodedImage(urls.blackhole),
+        loadDecodedImage(urls.moon),
       ]);
     } catch {
       return;
     }
 
-    const [outrunTex, triangleTex, blackholeTex, moonTex] = textures;
+    const [outrunImg, triangleImg, blackholeImg, moonImg] = images;
 
-    const scene = new THREE.Scene();
-    const FOV = 42;
+    const FOV_RAD = (42 * Math.PI) / 180;
+    const TAN_HALF_FOV = Math.tan(FOV_RAD * 0.5);
     const CAM_Z = 18;
-    const camera = new THREE.PerspectiveCamera(
-      FOV,
-      window.innerWidth / window.innerHeight,
-      0.1,
-      100
-    );
-    camera.position.set(0, 0, CAM_Z);
-    camera.lookAt(0, 0, 0);
-
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: false,
-      powerPreference: 'high-performance',
-    });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     interface StationDef {
       sectionId: string;
@@ -170,10 +197,10 @@ import moonUrl from '../assets/imgs/moon.png?url';
       orbitTiltX: number;
       orbitTiltY: number;
       orbitTiltZ: number;
-      ringColor: number;
+      ringColor: string;
       glowInner: string;
       glowOuter: string;
-      texture: import('three').Texture;
+      image: HTMLImageElement;
     }
 
     const stationDefs: StationDef[] = [
@@ -187,10 +214,10 @@ import moonUrl from '../assets/imgs/moon.png?url';
         orbitTiltX: 0.36,
         orbitTiltY: 0.16,
         orbitTiltZ: -0.28,
-        ringColor: 0xd946ef,
+        ringColor: '#d946ef',
         glowInner: 'rgba(192, 38, 211, 0.42)',
         glowOuter: 'rgba(59, 130, 246, 0.14)',
-        texture: outrunTex,
+        image: outrunImg,
       },
       {
         sectionId: 'hobbies',
@@ -202,173 +229,121 @@ import moonUrl from '../assets/imgs/moon.png?url';
         orbitTiltX: 0.34,
         orbitTiltY: -0.18,
         orbitTiltZ: 0.26,
-        ringColor: 0x00f0ff,
+        ringColor: '#00f0ff',
         glowInner: 'rgba(251, 146, 60, 0.36)',
         glowOuter: 'rgba(0, 240, 255, 0.14)',
-        texture: triangleTex,
+        image: triangleImg,
       },
       {
         sectionId: 'socialmedia',
         side: 1,
         aspect: 861 / 946,
         baseRotZ: 0.03,
-        heightFactor: 0.6,
+        heightFactor: 0.8,
         incursionFactor: 0.09,
         orbitTiltX: 0.4,
         orbitTiltY: 0.2,
         orbitTiltZ: -0.42,
-        ringColor: 0xfbbf24,
+        ringColor: '#fbbf24',
         glowInner: 'rgba(251, 191, 36, 0.38)',
         glowOuter: 'rgba(14, 165, 233, 0.14)',
-        texture: blackholeTex,
+        image: blackholeImg,
       },
     ];
 
-    const unitPlane = new THREE.PlaneGeometry(1, 1);
-
-    // Build orbital guide ring geometry (64 segments on XZ plane)
     const RING_SEGMENTS = 72;
-    const ringPts: number[] = [];
-    for (let i = 0; i < RING_SEGMENTS; i++) {
-      const a = (i / RING_SEGMENTS) * Math.PI * 2;
-      ringPts.push(Math.cos(a), 0, Math.sin(a));
-    }
-    const unitRingGeo = new THREE.BufferGeometry();
-    unitRingGeo.setAttribute(
-      'position',
-      new THREE.Float32BufferAttribute(ringPts, 3)
-    );
 
     const stations = stationDefs.map((def) => {
-      const root = new THREE.Group();
-
-      const glowTex = createGlowTexture(def.glowInner, def.glowOuter);
-      const glowMat = new THREE.MeshBasicMaterial({
-        map: glowTex,
-        transparent: true,
-        opacity: 0.85,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
+      const euler = makeEulerTrig(
+        def.orbitTiltX,
+        def.orbitTiltY,
+        def.orbitTiltZ
+      );
+      const unitRing: Vec3[] = Array.from({ length: RING_SEGMENTS }, (_, i) => {
+        const a = (i / RING_SEGMENTS) * Math.PI * 2;
+        return rotateXYZ(Math.cos(a), 0, Math.sin(a), euler, {
+          x: 0,
+          y: 0,
+          z: 0,
+        });
       });
-      const glowMesh = new THREE.Mesh(unitPlane, glowMat);
-      glowMesh.position.z = -1.2;
-      glowMesh.renderOrder = 0;
-      root.add(glowMesh);
-
-      // Alpha-tested pixel planet writes to depth buffer so the 3D moon
-      // genuinely passes behind the opaque silhouette on its back-orbit!
-      const planetMat = new THREE.MeshBasicMaterial({
-        map: def.texture,
-        transparent: true,
-        alphaTest: 0.08,
-        depthWrite: true,
-        depthTest: true,
-      });
-      const planetMesh = new THREE.Mesh(unitPlane, planetMat);
-      planetMesh.renderOrder = 1;
-      root.add(planetMesh);
-
-      const ringMat = new THREE.LineBasicMaterial({
-        color: def.ringColor,
-        transparent: true,
-        opacity: 0.22,
-        depthWrite: false,
-        depthTest: true,
-        blending: THREE.AdditiveBlending,
-      });
-      const orbitRing = new THREE.LineLoop(unitRingGeo, ringMat);
-      orbitRing.rotation.set(def.orbitTiltX, def.orbitTiltY, def.orbitTiltZ);
-      orbitRing.renderOrder = 2;
-      root.add(orbitRing);
-
-      scene.add(root);
 
       return {
         def,
-        root,
-        glowMesh,
-        glowMat,
-        glowTex,
-        planetMesh,
-        planetMat,
-        orbitRing,
-        ringMat,
+        euler,
+        unitRing,
+        glowCanvas: createGlowCanvas(def.glowInner, def.glowOuter),
         planetWidth: 6,
         planetHeight: 6,
         orbitRadius: 4.5,
         swing: 0,
         progress: 0,
-        orbitEuler: new THREE.Euler(
-          def.orbitTiltX,
-          def.orbitTiltY,
-          def.orbitTiltZ
-        ),
-        worldAnchor: new THREE.Vector3(),
+        rotZ: def.baseRotZ,
+        planetOpacity: 0,
+        glowOpacity: 0,
+        ringOpacity: 0,
+        worldAnchor: { x: 0, y: 0, z: 0 } as Vec3,
       };
     });
 
-    // === 3D Moon + Pixel Wake Trail ===
-    const moonMat = new THREE.MeshBasicMaterial({
-      map: moonTex,
-      transparent: true,
-      alphaTest: 0.08,
-      depthWrite: true,
-      depthTest: true,
-    });
-    const moonMesh = new THREE.Mesh(unitPlane, moonMat);
-    moonMesh.renderOrder = 3;
-    scene.add(moonMesh);
-
-    const moonGlowTex = createGlowTexture(
+    const moonGlowCanvas = createGlowCanvas(
       'rgba(0, 240, 255, 0.48)',
       'rgba(56, 189, 248, 0.08)'
     );
-    const moonGlowMat = new THREE.MeshBasicMaterial({
-      map: moonGlowTex,
-      transparent: true,
-      opacity: 0.7,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    const moonGlow = new THREE.Mesh(unitPlane, moonGlowMat);
-    moonGlow.position.z = -0.15;
-    moonMesh.add(moonGlow);
+
+    // Offscreen moon buffer for exact eclipse brightness shading (moonMat.color.setRGB)
+    const moonBuffer = document.createElement('canvas');
+    moonBuffer.width = Math.max(1, moonImg.naturalWidth || 250);
+    moonBuffer.height = Math.max(1, moonImg.naturalHeight || 252);
+    const moonBufCtx = moonBuffer.getContext('2d')!;
+    let lastMoonShade = -1;
+
+    const updateShadedMoon = (shadeScalar: number) => {
+      if (Math.abs(shadeScalar - lastMoonShade) < 0.008) return;
+      lastMoonShade = shadeScalar;
+      const mw = moonBuffer.width;
+      const mh = moonBuffer.height;
+      moonBufCtx.globalCompositeOperation = 'copy';
+      moonBufCtx.drawImage(moonImg, 0, 0, mw, mh);
+      if (shadeScalar < 0.995) {
+        moonBufCtx.globalCompositeOperation = 'source-atop';
+        moonBufCtx.fillStyle = `rgba(0, 0, 0, ${(1 - shadeScalar).toFixed(3)})`;
+        moonBufCtx.fillRect(0, 0, mw, mh);
+      }
+    };
 
     const TRAIL_COUNT = 6;
-    const trailHistory: import('three').Vector3[] = Array.from(
-      { length: TRAIL_COUNT },
-      () => new THREE.Vector3(0, 0, -50)
-    );
-    const trailMeshes = Array.from({ length: TRAIL_COUNT }, (_, idx) => {
-      const mat = new THREE.MeshBasicMaterial({
-        color: idx % 2 === 0 ? 0x00f0ff : 0x38bdf8,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      });
-      const mesh = new THREE.Mesh(unitPlane, mat);
-      mesh.renderOrder = 4;
-      scene.add(mesh);
-      return { mesh, mat };
-    });
+    const trailHistory: Vec3[] = Array.from({ length: TRAIL_COUNT }, () => ({
+      x: 0,
+      y: 0,
+      z: -50,
+    }));
 
-    let visibleH = 13.8;
-    let visibleW = 24.5;
-    let isMobile = window.innerWidth < 768;
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+    let focalPx = (viewH * 0.5) / TAN_HALF_FOV;
+    let visibleH = 2 * TAN_HALF_FOV * CAM_Z;
+    let visibleW = visibleH * (viewW / Math.max(viewH, 1));
+    let isMobile = viewW < 768;
     let baseMoonSize = 1.5;
 
     const updateSizes = () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      isMobile = w < 768;
+      viewW = Math.max(window.innerWidth, 1);
+      viewH = Math.max(window.innerHeight, 1);
+      isMobile = viewW < 768;
 
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.floor(viewW * dpr);
+      const targetH = Math.floor(viewH * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      visibleH = 2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * CAM_Z;
-      visibleW = visibleH * camera.aspect;
+      focalPx = (viewH * 0.5) / TAN_HALF_FOV;
+      visibleH = 2 * TAN_HALF_FOV * CAM_Z;
+      visibleW = visibleH * (viewW / viewH);
 
       stations.forEach((st) => {
         const pH = isMobile
@@ -378,25 +353,13 @@ import moonUrl from '../assets/imgs/moon.png?url';
         st.planetHeight = pH;
         st.planetWidth = pW;
         st.orbitRadius = Math.max(pW, pH) * 0.62;
-
-        st.planetMesh.scale.set(pW, pH, 1);
-        st.glowMesh.scale.set(pW * 1.65, pH * 1.65, 1);
-        st.orbitRing.scale.setScalar(st.orbitRadius);
       });
 
       baseMoonSize = isMobile ? visibleH * 0.088 : visibleH * 0.115;
-      moonMesh.scale.set(baseMoonSize, baseMoonSize * (660 / 655), 1);
-      moonGlow.scale.set(1.85, 1.85, 1);
-
-      trailMeshes.forEach(({ mesh }, idx) => {
-        const s = baseMoonSize * (0.22 - idx * 0.025);
-        mesh.scale.set(s, s, 1);
-      });
     };
 
     updateSizes();
 
-    // Cache section bounds and refresh on resize / layout shifts
     interface SectionMetric {
       top: number;
       bottom: number;
@@ -454,17 +417,121 @@ import moonUrl from '../assets/imgs/moon.png?url';
 
     let orbitAngle = 0.6;
     let moonAnchorInitialized = false;
-    const currentMoonAnchor = new THREE.Vector3();
-    const targetMoonAnchor = new THREE.Vector3();
-    const orbitOffsetA = new THREE.Vector3();
-    const orbitOffsetB = new THREE.Vector3();
-    const blendedOrbitOffset = new THREE.Vector3();
-    const contactAnchor = new THREE.Vector3();
-    const contactWanderOffset = new THREE.Vector3();
+    const currentMoonAnchor: Vec3 = { x: 0, y: 0, z: 0 };
+    const targetMoonAnchor: Vec3 = { x: 0, y: 0, z: 0 };
+    const orbitOffsetA: Vec3 = { x: 0, y: 0, z: 0 };
+    const orbitOffsetB: Vec3 = { x: 0, y: 0, z: 0 };
+    const blendedOrbitOffset: Vec3 = { x: 0, y: 0, z: 0 };
+    const contactAnchor: Vec3 = { x: 0, y: 0, z: 0 };
     let trailTimer = 0;
+    let canvasShown = false;
     let wasIdleCleared = false;
     let lastTime = performance.now();
     let rafId = 0;
+
+    // Pre-allocated screen projection ring buffers (zero per-frame GC)
+    const ringScreenX = new Float32Array(RING_SEGMENTS);
+    const ringScreenY = new Float32Array(RING_SEGMENTS);
+    const ringLocalZ = new Float32Array(RING_SEGMENTS);
+
+    const drawRingHalf = (
+      st: (typeof stations)[number],
+      frontHalf: boolean
+    ) => {
+      if (st.ringOpacity <= 0.002) return;
+      const r = st.orbitRadius;
+      const ax = st.worldAnchor.x;
+      const ay = st.worldAnchor.y;
+      const az = st.worldAnchor.z;
+      const cx = viewW * 0.5;
+      const cy = viewH * 0.5;
+
+      for (let i = 0; i < RING_SEGMENTS; i++) {
+        const u = st.unitRing[i];
+        const lz = u.z * r;
+        const wz = az + lz;
+        const scale = focalPx / Math.max(0.5, CAM_Z - wz);
+        ringScreenX[i] = cx + (ax + u.x * r) * scale;
+        ringScreenY[i] = cy - (ay + u.y * r) * scale;
+        ringLocalZ[i] = lz;
+      }
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = st.def.ringColor;
+      ctx.globalAlpha = st.ringOpacity;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+
+      for (let i = 0; i < RING_SEGMENTS; i++) {
+        const next = (i + 1) % RING_SEGMENTS;
+        const midZ = (ringLocalZ[i] + ringLocalZ[next]) * 0.5;
+        const isFront = midZ >= 0;
+        if (isFront !== frontHalf) continue;
+        ctx.moveTo(ringScreenX[i], ringScreenY[i]);
+        ctx.lineTo(ringScreenX[next], ringScreenY[next]);
+      }
+
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const drawSprite = (
+      source: CanvasImageSource,
+      wx: number,
+      wy: number,
+      wz: number,
+      worldW: number,
+      worldH: number,
+      rotZ: number,
+      alpha: number,
+      additive: boolean,
+      crispPixel: boolean
+    ) => {
+      if (alpha <= 0.002) return;
+      const depth = Math.max(0.5, CAM_Z - wz);
+      const scale = focalPx / depth;
+      const sx = viewW * 0.5 + wx * scale;
+      const sy = viewH * 0.5 - wy * scale;
+      const sw = worldW * scale;
+      const sh = worldH * scale;
+
+      ctx.save();
+      ctx.globalCompositeOperation = additive ? 'lighter' : 'source-over';
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.imageSmoothingEnabled = !crispPixel;
+      ctx.translate(sx, sy);
+      if (rotZ !== 0) ctx.rotate(-rotZ);
+      ctx.drawImage(source, -sw * 0.5, -sh * 0.5, sw, sh);
+      ctx.restore();
+    };
+
+    const drawTrailRange = (
+      minZ: number,
+      maxZ: number,
+      moonVisibility: number
+    ) => {
+      if (moonVisibility <= 0.05) return;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let idx = TRAIL_COUNT - 1; idx >= 0; idx--) {
+        const pt = trailHistory[idx];
+        if (pt.z <= -40 || pt.z < minZ || pt.z >= maxZ) continue;
+        const worldSize = baseMoonSize * (0.22 - idx * 0.025);
+        const depth = Math.max(0.5, CAM_Z - pt.z);
+        const scale = focalPx / depth;
+        const sizePx = worldSize * scale;
+        const sx = viewW * 0.5 + pt.x * scale;
+        const sy = viewH * 0.5 - pt.y * scale;
+        const alpha =
+          moonVisibility * (0.42 - idx * 0.06) * (isMobile ? 0.6 : 1);
+        if (alpha <= 0.002) continue;
+        ctx.globalAlpha = Math.min(1, alpha);
+        ctx.fillStyle = idx % 2 === 0 ? '#00f0ff' : '#38bdf8';
+        ctx.fillRect(sx - sizePx * 0.5, sy - sizePx * 0.5, sizePx, sizePx);
+      }
+      ctx.restore();
+    };
 
     const onVisibilityChange = () => {
       if (!document.hidden) lastTime = performance.now();
@@ -508,22 +575,21 @@ import moonUrl from '../assets/imgs/moon.png?url';
         const incursion = isMobile ? 0.01 : st.def.incursionFactor;
         const peakX = side * (visibleW * 0.5 - st.planetWidth * incursion);
 
-        const x = THREE.MathUtils.lerp(offX, peakX, swing);
+        const x = lerp(offX, peakX, swing);
         const y =
-          THREE.MathUtils.lerp(-visibleH * 0.26, visibleH * 0.26, p) +
+          lerp(-visibleH * 0.26, visibleH * 0.26, p) +
           Math.sin(now * 0.0007 + idx * 1.9) * 0.18;
-        const z = THREE.MathUtils.lerp(-2.5, 0, swing);
+        const z = lerp(-2.5, 0, swing);
 
-        st.root.position.set(x, y, z);
-        st.worldAnchor.set(x, y, z);
-        st.root.visible = swing > 0.002;
+        st.worldAnchor.x = x;
+        st.worldAnchor.y = y;
+        st.worldAnchor.z = z;
 
-        // Gentle celestial rotation + mobile contrast-friendly opacity
-        st.planetMesh.rotation.z = st.def.baseRotZ + (p - 0.5) * side * 0.24;
+        st.rotZ = st.def.baseRotZ + (p - 0.5) * side * 0.24;
         const baseAlpha = isMobile ? 0.78 : 0.96;
-        st.planetMat.opacity = Math.min(1, swing * 1.6) * baseAlpha;
-        st.glowMat.opacity = swing * (isMobile ? 0.55 : 0.85);
-        st.ringMat.opacity = swing * (isMobile ? 0.14 : 0.24);
+        st.planetOpacity = Math.min(1, swing * 1.6) * baseAlpha;
+        st.glowOpacity = swing * (isMobile ? 0.55 : 0.85);
+        st.ringOpacity = swing * (isMobile ? 0.14 : 0.24);
       });
 
       // 2. Compute continuous interplanetary transfer parameter u in [0, 3]
@@ -563,19 +629,23 @@ import moonUrl from '../assets/imgs/moon.png?url';
         contactPresence > 0.01;
       const systemActive = maxSwing > 0.002 || inStarBridge;
 
-      // Skip GPU render pass completely when all planets & moon are off-screen
+      // Skip draw pass & hide layer completely when all planets & moon are off-screen
       if (!systemActive) {
         if (!wasIdleCleared) {
-          moonMesh.visible = false;
-          trailMeshes.forEach(({ mesh }) => {
-            mesh.visible = false;
-          });
-          renderer.clear();
+          ctx.clearRect(0, 0, viewW, viewH);
           wasIdleCleared = true;
+        }
+        if (canvasShown) {
+          canvas.style.opacity = '0';
+          canvasShown = false;
         }
         return;
       }
       wasIdleCleared = false;
+      if (!canvasShown) {
+        canvas.style.opacity = '1';
+        canvasShown = true;
+      }
 
       // 3. Advance 3D moon orbit & interplanetary / Contact bottom-left zero-G drift
       const planetU = Math.min(2, u);
@@ -586,55 +656,80 @@ import moonUrl from '../assets/imgs/moon.png?url';
       const stA = stations[idxA];
       const stB = stations[idxB];
 
-      // Anchor along the 3 planetary stations first
       const transferArcZ = Math.sin(frac * Math.PI) * 2.4;
-      targetMoonAnchor.lerpVectors(stA.worldAnchor, stB.worldAnchor, frac);
-      targetMoonAnchor.z += transferArcZ;
+      targetMoonAnchor.x = lerp(stA.worldAnchor.x, stB.worldAnchor.x, frac);
+      targetMoonAnchor.y = lerp(stA.worldAnchor.y, stB.worldAnchor.y, frac);
+      targetMoonAnchor.z =
+        lerp(stA.worldAnchor.z, stB.worldAnchor.z, frac) + transferArcZ;
 
-      // Bottom-left drift anchor for the #contact ("Why Hire Me" / Skills) section
-      contactAnchor.set(
-        isMobile ? -visibleW * 0.27 : -visibleW * 0.33,
-        isMobile ? -visibleH * 0.27 : -visibleH * 0.24,
-        1.1
-      );
+      contactAnchor.x = isMobile ? -visibleW * 0.27 : -visibleW * 0.33;
+      contactAnchor.y = isMobile ? -visibleH * 0.27 : -visibleH * 0.24;
+      contactAnchor.z = 1.1;
 
       if (contactBlend > 0) {
         const contactArcZ = Math.sin(contactBlend * Math.PI) * 1.8;
-        targetMoonAnchor.lerp(contactAnchor, contactBlend);
-        targetMoonAnchor.z += contactArcZ;
+        targetMoonAnchor.x = lerp(
+          targetMoonAnchor.x,
+          contactAnchor.x,
+          contactBlend
+        );
+        targetMoonAnchor.y = lerp(
+          targetMoonAnchor.y,
+          contactAnchor.y,
+          contactBlend
+        );
+        targetMoonAnchor.z =
+          lerp(targetMoonAnchor.z, contactAnchor.z, contactBlend) + contactArcZ;
       }
 
       if (!moonAnchorInitialized) {
-        currentMoonAnchor.copy(targetMoonAnchor);
+        currentMoonAnchor.x = targetMoonAnchor.x;
+        currentMoonAnchor.y = targetMoonAnchor.y;
+        currentMoonAnchor.z = targetMoonAnchor.z;
         moonAnchorInitialized = true;
       } else {
         const damp = 1 - Math.exp(-delta * 6.0);
-        currentMoonAnchor.lerp(targetMoonAnchor, damp);
+        currentMoonAnchor.x = lerp(
+          currentMoonAnchor.x,
+          targetMoonAnchor.x,
+          damp
+        );
+        currentMoonAnchor.y = lerp(
+          currentMoonAnchor.y,
+          targetMoonAnchor.y,
+          damp
+        );
+        currentMoonAnchor.z = lerp(
+          currentMoonAnchor.z,
+          targetMoonAnchor.z,
+          damp
+        );
       }
 
       orbitAngle +=
         delta * (0.95 + scrollBoost * 1.35) * (1 - contactBlend * 0.65);
 
-      // Compute tilted 3D orbital offset on planetary stations
-      orbitOffsetA
-        .set(
-          Math.cos(orbitAngle) * stA.orbitRadius,
-          0,
-          Math.sin(orbitAngle) * stA.orbitRadius
-        )
-        .applyEuler(stA.orbitEuler);
+      const cosA = Math.cos(orbitAngle);
+      const sinA = Math.sin(orbitAngle);
+      rotateXYZ(
+        cosA * stA.orbitRadius,
+        0,
+        sinA * stA.orbitRadius,
+        stA.euler,
+        orbitOffsetA
+      );
+      rotateXYZ(
+        cosA * stB.orbitRadius,
+        0,
+        sinA * stB.orbitRadius,
+        stB.euler,
+        orbitOffsetB
+      );
 
-      orbitOffsetB
-        .set(
-          Math.cos(orbitAngle) * stB.orbitRadius,
-          0,
-          Math.sin(orbitAngle) * stB.orbitRadius
-        )
-        .applyEuler(stB.orbitEuler);
+      blendedOrbitOffset.x = lerp(orbitOffsetA.x, orbitOffsetB.x, frac);
+      blendedOrbitOffset.y = lerp(orbitOffsetA.y, orbitOffsetB.y, frac);
+      blendedOrbitOffset.z = lerp(orbitOffsetA.z, orbitOffsetB.z, frac);
 
-      blendedOrbitOffset.lerpVectors(orbitOffsetA, orbitOffsetB, frac);
-
-      // Lazy zero-G Lissajous figure-8 drift around the bottom-left corner in #contact
       if (contactBlend > 0) {
         const wanderX =
           Math.sin(now * 0.00052) * (visibleW * 0.068) +
@@ -644,61 +739,157 @@ import moonUrl from '../assets/imgs/moon.png?url';
           Math.sin(now * 0.00027) * (visibleH * 0.028);
         const wanderZ = Math.sin(now * 0.00034) * 1.0;
 
-        contactWanderOffset.set(wanderX, wanderY, wanderZ);
-        blendedOrbitOffset.lerp(contactWanderOffset, contactBlend);
+        blendedOrbitOffset.x = lerp(
+          blendedOrbitOffset.x,
+          wanderX,
+          contactBlend
+        );
+        blendedOrbitOffset.y = lerp(
+          blendedOrbitOffset.y,
+          wanderY,
+          contactBlend
+        );
+        blendedOrbitOffset.z = lerp(
+          blendedOrbitOffset.z,
+          wanderZ,
+          contactBlend
+        );
       }
 
       const moonX = currentMoonAnchor.x + blendedOrbitOffset.x;
       const moonY = currentMoonAnchor.y + blendedOrbitOffset.y;
       const moonZ = currentMoonAnchor.z + blendedOrbitOffset.z;
 
-      // Scale up slightly when solo-drifting in the Contact footer so it balances the right-side astronaut/shuttle
       const soloScale = 1 + contactBlend * (isMobile ? 0.32 : 0.52);
-      const liveMoonSize = baseMoonSize * soloScale;
-      moonMesh.scale.set(liveMoonSize, liveMoonSize * (660 / 655), 1);
+      const liveMoonW = baseMoonSize * soloScale;
+      const liveMoonH = liveMoonW * (660 / 655);
 
       const planetMoonAlpha = inStarBridge
         ? Math.max(maxSwing, 0.85)
         : Math.min(1, maxSwing * 2.2);
       const moonVisibility = Math.max(planetMoonAlpha, contactPresence * 0.88);
-
-      moonMesh.visible = moonVisibility > 0.01;
-      moonMesh.position.set(moonX, moonY, moonZ);
-      moonMesh.rotation.z =
+      const moonRotZ =
         Math.sin(orbitAngle * 0.5) * 0.14 * (1 - contactBlend) +
         Math.sin(now * 0.00045) * 0.18 * contactBlend;
 
-      // Subtle eclipse dimming when moon passes behind the planet (moonZ < -0.5)
       const depthShade = smoothstep(-3.5, 1.5, moonZ);
       const shadeScalar = 0.62 + depthShade * 0.38;
-      moonMat.color.setRGB(shadeScalar, shadeScalar, shadeScalar);
-      moonMat.opacity = moonVisibility * (isMobile ? 0.85 : 1);
-      moonGlowMat.opacity = moonVisibility * 0.65 * depthShade;
+      const moonAlpha = moonVisibility * (isMobile ? 0.85 : 1);
+      const moonGlowAlpha = moonVisibility * 0.65 * depthShade;
 
-      // Update pixel wake trail
+      if (moonVisibility > 0.01) {
+        updateShadedMoon(shadeScalar);
+      }
+
       trailTimer += delta;
       if (trailTimer >= 0.045) {
         trailTimer = 0;
         for (let i = TRAIL_COUNT - 1; i > 0; i--) {
-          trailHistory[i].copy(trailHistory[i - 1]);
+          trailHistory[i].x = trailHistory[i - 1].x;
+          trailHistory[i].y = trailHistory[i - 1].y;
+          trailHistory[i].z = trailHistory[i - 1].z;
         }
-        trailHistory[0].set(moonX, moonY, moonZ - 0.08);
+        trailHistory[0].x = moonX;
+        trailHistory[0].y = moonY;
+        trailHistory[0].z = moonZ - 0.08;
       }
 
-      trailMeshes.forEach(({ mesh, mat }, idx) => {
-        const pt = trailHistory[idx];
-        mesh.visible = moonVisibility > 0.05 && pt.z > -40;
-        mesh.position.copy(pt);
-        mat.opacity =
-          moonVisibility * (0.42 - idx * 0.06) * (isMobile ? 0.6 : 1);
-      });
+      // === 4. Depth-Sorted Painter's Pass ===
+      ctx.clearRect(0, 0, viewW, viewH);
 
-      renderer.render(scene, camera);
+      // Find dominant active planet depth threshold for genuine back-orbit occlusion
+      let dominantPlanetZ = -Infinity;
+      let bestSwing = 0.002;
+      for (let i = 0; i < stations.length; i++) {
+        if (stations[i].swing > bestSwing) {
+          bestSwing = stations[i].swing;
+          dominantPlanetZ = stations[i].worldAnchor.z;
+        }
+      }
+
+      const hasActivePlanet = bestSwing > 0.002;
+      const splitZ = hasActivePlanet ? dominantPlanetZ : -Infinity;
+      const drawMoon = () => {
+        if (moonVisibility <= 0.01) return;
+        drawSprite(
+          moonGlowCanvas,
+          moonX,
+          moonY,
+          moonZ - 0.15,
+          liveMoonW * 1.85,
+          liveMoonH * 1.85,
+          0,
+          moonGlowAlpha,
+          true,
+          false
+        );
+        drawSprite(
+          moonBuffer,
+          moonX,
+          moonY,
+          moonZ,
+          liveMoonW,
+          liveMoonH,
+          moonRotZ,
+          moonAlpha,
+          false,
+          true
+        );
+      };
+
+      // Pass A: Planet atmospheric back-glows
+      for (let i = 0; i < stations.length; i++) {
+        const st = stations[i];
+        if (st.swing <= 0.002) continue;
+        drawSprite(
+          st.glowCanvas,
+          st.worldAnchor.x,
+          st.worldAnchor.y,
+          st.worldAnchor.z - 1.2,
+          st.planetWidth * 1.65,
+          st.planetHeight * 1.65,
+          0,
+          st.glowOpacity,
+          true,
+          false
+        );
+      }
+
+      // Pass B: Back-orbit moon & wake trail (occluded behind opaque planet pixels)
+      if (hasActivePlanet) {
+        drawTrailRange(-100, splitZ, moonVisibility);
+        if (moonZ < splitZ) drawMoon();
+      }
+
+      // Pass C: Planets + split 3D orbital rings (back arc -> crisp pixel planet -> front arc)
+      for (let i = 0; i < stations.length; i++) {
+        const st = stations[i];
+        if (st.swing <= 0.002) continue;
+        drawRingHalf(st, false);
+        drawSprite(
+          st.def.image,
+          st.worldAnchor.x,
+          st.worldAnchor.y,
+          st.worldAnchor.z,
+          st.planetWidth,
+          st.planetHeight,
+          st.rotZ,
+          st.planetOpacity,
+          false,
+          true
+        );
+        drawRingHalf(st, true);
+      }
+
+      // Pass D: Front-orbit moon & wake trail (passes cleanly in front of planet)
+      drawTrailRange(splitZ, 100, moonVisibility);
+      if (!hasActivePlanet || moonZ >= splitZ) {
+        drawMoon();
+      }
     }
 
     rafId = requestAnimationFrame(animate);
 
-    // Cleanup on Astro page transitions if ever triggered
     document.addEventListener(
       'astro:before-swap',
       () => {
@@ -707,20 +898,6 @@ import moonUrl from '../assets/imgs/moon.png?url';
         window.removeEventListener('scroll', onScroll);
         window.removeEventListener('resize', onResize);
         document.removeEventListener('visibilitychange', onVisibilityChange);
-        unitPlane.dispose();
-        unitRingGeo.dispose();
-        stations.forEach((st) => {
-          st.planetMat.dispose();
-          st.glowMat.dispose();
-          st.glowTex.dispose();
-          st.ringMat.dispose();
-        });
-        moonMat.dispose();
-        moonGlowMat.dispose();
-        moonGlowTex.dispose();
-        trailMeshes.forEach(({ mat }) => mat.dispose());
-        textures.forEach((t) => t.dispose());
-        renderer.dispose();
       },
       { once: true }
     );

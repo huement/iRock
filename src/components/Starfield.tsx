@@ -78,8 +78,9 @@ export default function Starfield() {
       alpha: true,
       powerPreference: 'high-performance',
     });
-    renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x000000, 0);
     rendererRef.current = renderer;
 
     // === 1. Uniform Star Distribution ===
@@ -96,7 +97,9 @@ export default function Starfield() {
     const pointGeo = new THREE.BufferGeometry();
     pointGeo.setAttribute(
       'position',
-      new THREE.BufferAttribute(starPositions, 3)
+      new THREE.BufferAttribute(starPositions, 3).setUsage(
+        THREE.DynamicDrawUsage
+      )
     );
 
     const starTexture = createStarTexture();
@@ -121,7 +124,9 @@ export default function Starfield() {
     const lineGeo = new THREE.BufferGeometry();
     lineGeo.setAttribute(
       'position',
-      new THREE.BufferAttribute(linePositions, 3)
+      new THREE.BufferAttribute(linePositions, 3).setUsage(
+        THREE.DynamicDrawUsage
+      )
     );
 
     const lineMaterial = new THREE.LineBasicMaterial({
@@ -133,9 +138,15 @@ export default function Starfield() {
 
     const starLines = new THREE.LineSegments(lineGeo, lineMaterial);
     starLines.frustumCulled = false;
-    starLines.visible = false;
+    starLines.visible = true;
     scene.add(starLines);
     starLinesRef.current = starLines;
+
+    // Pre-compile both point and hyperspace streak shaders so the first scroll
+    // transition into light speed never triggers a mid-scroll shader stall.
+    renderer.compile(scene, camera);
+    starLines.visible = false;
+    renderer.render(scene, camera);
 
     let lastTime = performance.now();
 
